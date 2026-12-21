@@ -1,0 +1,204 @@
+{
+  "STEP": {
+    "01_base": {
+      "solids": 1,
+      "volume_mm3": 56217.517,
+      "size_mm": [
+        136.0,
+        90.0,
+        27.0
+      ]
+    },
+    "02_pcba_proxy": {
+      "solids": 11,
+      "volume_mm3": 16349.867,
+      "size_mm": [
+        109.9748,
+        67.4873,
+        28.1001
+      ]
+    },
+    "03_sleeves": {
+      "solids": 5,
+      "volume_mm3": 650.069,
+      "size_mm": [
+        106.0,
+        62.0,
+        5.9999
+      ]
+    },
+    "04_fasteners": {
+      "solids": 5,
+      "volume_mm3": 417.345,
+      "size_mm": [
+        104.8,
+        60.8,
+        11.9
+      ]
+    },
+    "05_display_proxy": {
+      "solids": 2,
+      "volume_mm3": 7889.6,
+      "size_mm": [
+        56.5,
+        34.0,
+        5.1
+      ]
+    },
+    "06_carrier_A": {
+      "solids": 1,
+      "volume_mm3": 6209.18,
+      "size_mm": [
+        78.5,
+        40.0,
+        3.4
+      ]
+    },
+    "06_carrier_B": {
+      "solids": 1,
+      "volume_mm3": 6444.124,
+      "size_mm": [
+        78.5,
+        40.0,
+        3.4
+      ]
+    },
+    "06_carrier_C": {
+      "solids": 1,
+      "volume_mm3": 6962.524,
+      "size_mm": [
+        78.5,
+        58.0,
+        16.0
+      ]
+    },
+    "06_carrier_C2": {
+      "solids": 1,
+      "volume_mm3": 6835.289,
+      "size_mm": [
+        78.5,
+        58.0,
+        16.0
+      ]
+    },
+    "07_cover": {
+      "solids": 1,
+      "volume_mm3": 50965.677,
+      "size_mm": [
+        136.0,
+        90.0,
+        28.0
+      ]
+    },
+    "08_controls": {
+      "solids": 3,
+      "volume_mm3": 8115.846,
+      "size_mm": [
+        72.7,
+        52.9,
+        26.9
+      ]
+    },
+    "09_H3_probe": {
+      "solids": 1,
+      "volume_mm3": 8685.875,
+      "size_mm": [
+        16.0,
+        16.0,
+        81.0
+      ]
+    },
+    "PanelR01_C2": {
+      "solids": 29,
+      "volume_mm3": 147441.209,
+      "size_mm": [
+        136.0,
+        90.0,
+        43.8
+      ]
+    },
+    "D1_missing_J1": {
+      "solids": 10,
+      "volume_mm3": 15833.739,
+      "size_mm": [
+        109.9748,
+        67.4873,
+        28.1001
+      ]
+    }
+  },
+  "witness_mm3": {
+    "cover vs pcba": 0,
+    "cover vs controls": 0,
+    "base vs cover": 0,
+    "controls vs pcba": 0,
+    "PCBA vs screws": 0,
+    "feet vs screws": 0,
+    "H3 vs base rail": 0,
+    "A tool vs carrier": 0,
+    "A final vs board": 0,
+    "A final vs base": 0,
+    "A final vs controls": 0,
+    "A final vs lid": 0,
+    "A final vs screws": 0,
+    "A intermediate +36Y vs PCB": 0,
+    "A final vs screen": 0,
+    "B tool vs carrier": 64.33982,
+    "B final vs board": 0,
+    "B final vs base": 0,
+    "B final vs controls": 0,
+    "B final vs lid": 0,
+    "B final vs screws": 0,
+    "B intermediate +36Y vs PCB": 0,
+    "B final vs screen": 0,
+    "C tool vs carrier": 64.33982,
+    "C final vs board": 0,
+    "C final vs base": 0,
+    "C final vs controls": 0,
+    "C final vs lid": 0,
+    "C final vs screws": 0,
+    "C intermediate +36Y vs PCB": 38.40122,
+    "C final vs screen": 0,
+    "C2 tool vs carrier": 0,
+    "C2 final vs board": 0,
+    "C2 final vs base": 0,
+    "C2 final vs controls": 0,
+    "C2 final vs lid": 0,
+    "C2 final vs screws": 0,
+    "C2 intermediate +36Y vs PCB": 38.40122,
+    "C2 final vs screen": 0,
+    "slot vs screen": 0,
+    "base vs feet": 0,
+    "base vs PCBA": 0,
+    "lid vs display": 0,
+    "lid vs base hardware head area": 0,
+    "controls vs display": 0,
+    "cover vs feet": 0,
+    "sleeves vs pcb": 0,
+    "key vs button at rest": 0,
+    "C tab final vs feet": 0,
+    "B rail entry swept plate vs populated board": 0,
+    "C2 board horizontal swept slab vs carrier": 0,
+    "C2 swept U1 vs bracket": 0,
+    "C2 swept U1 vs screen": 0,
+    "C2 swept J1 vs bracket": 0,
+    "C2 swept J1 vs screen": 0,
+    "C2 swept J2 vs bracket": 0,
+    "C2 swept J2 vs screen": 0,
+    "C2 swept ENC1 vs bracket": 0,
+    "C2 swept ENC1 vs screen": 0,
+    "C2 swept SW1 vs bracket": 0,
+    "C2 swept SW1 vs screen": 0,
+    "C2 swept R1 vs bracket": 0,
+    "C2 swept R1 vs screen": 0,
+    "C2 swept R2 vs bracket": 0,
+    "C2 swept R2 vs screen": 0,
+    "C2 swept R3 vs bracket": 0,
+    "C2 swept R3 vs screen": 0,
+    "C2 swept C1 vs bracket": 0,
+    "C2 swept C1 vs screen": 0,
+    "C2 swept C2 vs bracket": 0,
+    "C2 swept C2 vs screen": 0,
+    "C minus C2 mm3": 127.2345
+  }
+}

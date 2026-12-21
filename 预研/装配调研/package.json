@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@jscad/modeling": "^2.13.0",
+    "@oven/bun-windows-x64": "^1.4.5",
+    "@tscircuit/footprinter": "^0.0.452",
+    "@tscircuit/graphics-debug-3d": "file:graphics.tgz",
+    "@tscircuit/jscad": "^0.0.6",
+    "@tscircuit/manifold-2d": "^0.0.8",
+    "@tscircuit/modelprinter": "^0.0.35",
+    "@tscircuit/solver-utils": "^0.0.25",
+    "circuit-json": "^0.0.426",
+    "fast-png": "^8.0.0",
+    "gl-matrix": "^3.4.4",
+    "graphics-debug": "^0.0.95",
+    "jscad-electronics": "^0.0.242",
+    "occt-import-js": "^0.0.23",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.76"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "PanelR03",
+  "created_at": "2026-12-20 01:21:28",
+  "updated_at": "2026-12-20 01:21:28",
+  "content": "AssemblyPilot panel R0.3 / ENGINEERING REVIEW",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 1,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "f1716fdd573eb75a": {
+        "uuid": "f1716fdd573eb75a",
+        "title": "Panel",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "47f137172fd7f959": {
+        "uuid": "47f137172fd7f959",
+        "name": "Panel",
+        "board": "f1716fdd573eb75a",
+        "source": "",
+        "version": "1797700888373",
+        "updateTime": 1797700888373
+      }
+    },
+    "sheets": {
+      "928e059ace8bf885": {
+        "uuid": "928e059ace8bf885",
+        "title": "P1",
+        "schematic_uuid": "47f137172fd7f959",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797700888373",
+        "updateTime": 1797700888373
+      }
+    },
+    "pcbs": {
+      "5e89632db53a7f39": {
+        "uuid": "5e89632db53a7f39",
+        "title": "Panel",
+        "board": "f1716fdd573eb75a",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797700888373",
+        "updateTime": 1797700888373
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  }
+}

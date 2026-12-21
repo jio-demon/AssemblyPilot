@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能家居面板 R0.1 · 打板前工程复核</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f4;color:#173636;margin:0;font:15px/1.75 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1040px;margin:auto;padding:24px 14px 65px}header,section{border:1px solid #dbe4df;background:white;border-radius:14px;padding:24px 30px;margin:0 0 16px}
+header{background:#103f41;color:white}header small{color:#b8ded7;letter-spacing:1.3px}header a{color:#b1eadd}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:21px}h3{font-size:16px}a{color:#006b66;text-underline-offset:4px}
+.flag{display:inline-block;background:#ffdecf;color:#882d18;padding:3px 12px;border-radius:16px;font-size:14px;margin-left:8px;vertical-align:middle}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panels section{min-width:0;padding:22px}
+svg{display:block;background:#f4f7f6;border-radius:9px;width:100%;margin-bottom:15px;font-size:13px;fill:#294648}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e1e8e6;text-align:left;padding:10px 8px;vertical-align:top}th{color:#466863}
+td:first-child{font-weight:600;min-width:106px}td:nth-child(2){min-width:105px}.stop{color:#ac3a1f}.ok{color:#046d60}.todo{color:#925506}
+small,.fine{font-size:13px;color:#4e6869}.note{padding:10px 15px;background:#fff6e1;border-left:4px solid #cb8729}li{margin:6px 0}ol,ul{padding-left:22px}summary{cursor:pointer;font-weight:600;padding:6px 0}
+@media(max-width:770px){.panels{display:block}header,section{padding:17px}.scroll{overflow-x:auto}table{min-width:605px}}
+@media print{body,header{background:white;color:#143b3b}header a,header small{color:#075d57}section{break-inside:avoid}main{padding:0}}
+</style>
+<main>
+<header><small>ASSEMBLYPILOT　/　R0.1　/　工程复核</small>
+<h1>智能家居面板 <span class="flag">暂缓打板</span></h1>
+<p>当前 PCB 的编码器固定槽与厂家图纸不符。C2 支架同时挡住了屏幕背面的连接器。先修正封装与支架，再用同一套装配顺序复验。</p>
+<a href="measurements.json">测量与试算数据</a>　<a href="../reports/index.html">原数字对照</a>　<a href="../实物验证.md">收板记录表</a>
+</header>
+<div class="panels">
+<section><h2>01　编码器固定槽</h2>
+<svg viewBox="0 0 400 222" role="img" aria-label="编码器两固定槽原中心距11.4毫米，厂家要求13.2毫米，左右各外移0.9毫米">
+<g fill="none" stroke="#13796f" stroke-width="1.5"><path d="M68 52V30H332V52M68 23V38M332 23V38"/></g>
+<text x="200" y="22" text-anchor="middle">目标中心距 13.20 mm</text>
+<g fill="#f6c9b3" stroke="#b94924" stroke-width="1.8"><rect x="67" y="64" width="38" height="54" rx="19"/><rect x="295" y="64" width="38" height="54" rx="19"/></g>
+<g fill="#d6eeea" fill-opacity=".7" stroke="#13796f" stroke-width="2" stroke-dasharray="5 3"><rect x="49" y="64" width="38" height="54" rx="10"/><rect x="313" y="64" width="38" height="54" rx="10"/></g>
+<path d="M86 91H68L74 85M68 91L74 97M314 91H332L326 85M332 91L326 97" stroke="#163b3e" stroke-width="2" fill="none"/>
+<g text-anchor="middle"><text x="200" y="86">各外移 0.90 mm</text><text x="200" y="106" fill="#537476">轴心 X 92，Y 34</text></g>
+<path d="M86 128V148H314V128M86 140V155M314 140V155" stroke="#b94924" stroke-width="1.5" fill="none"/>
+<text x="200" y="168" text-anchor="middle" fill="#a23b20">板体实测中心距 11.40 mm</text>
+<text x="200" y="202" text-anchor="middle" font-size="12">俯视 · 虚线仅示目标中心，槽形尚未定版</text>
+</svg>
+<p><b>PCB 必改。</b> 原生 STEP 两槽中心 X 为 86.30 和 97.70 mm。按 PEC11R-4xxxF-Nxxxx 图纸第 2 页，应改为 85.40 和 98.60 mm，Y 均为 34。三只信号脚跨距 5 mm，距固定槽中心线 7.5 mm，位置可保留。</p>
+<p>原槽为 1.90 × 2.70 mm，长宽比 1.42。厂家给出矩形开口 1.8、2.6 mm 两向各 +0.2/−0，板厂对有铜槽建议长宽比至少 2。长圆槽两端会收窄。按最终料号、卡脚截面和加工公差确定槽形，勿直接放大或照搬矩形。</p>
+<p class="note">只移孔会使左侧 GND 焊盘与底层 ENC_B 铜线重叠 0.273 mm。试移两路信号和地线后，最近异网间隙为 0.126 mm，位于左固定焊盘和 R2 的 3V3 焊盘之间。建议调整 R2 和焊盘外形，再重新布线。</p>
+<small>试算保留 Ø3.70 mm 圆焊盘。坐标见数据文件 pcb.reroute_trial。尚未写回工程，也未对试算版本运行客户端 DRC。</small>
+</section>
+<section><h2>02　屏幕背面与 C2 支架</h2>
+<svg viewBox="0 0 400 222" role="img" aria-label="屏幕俯视投影示意，背面右侧插座、中间元件和四角紧固件均需避让">
+<rect x="30.5" y="8" width="339" height="204" rx="8" fill="#d4e8e4" stroke="#27786f" stroke-width="1.5"/>
+<g fill="#f7e1b1" stroke="#956321"><circle cx="45.5" cy="23" r="12"/><circle cx="354.5" cy="23" r="12"/><circle cx="45.5" cy="197" r="12"/><circle cx="354.5" cy="197" r="12"/></g>
+<g stroke="#128275" stroke-dasharray="4 3" fill="white" stroke-width="1.5"><rect x="282.8" y="47" width="60" height="126"/><rect x="186.2" y="75.2" width="30" height="72"/></g>
+<rect x="287.3" y="50.2" width="51" height="119.4" fill="#e68b69" stroke="#ab4120"/><rect x="190.4" y="80.3" width="21.5" height="61.5" fill="#e68b69" stroke="#ab4120"/>
+<g text-anchor="middle"><text x="200" y="31">四角 M3 固定件</text><text x="102" y="106">背面小器件</text><text transform="translate(317 110)rotate(-90)">8 针插座</text><text x="200" y="198" font-size="12">正面俯视投影 · 插座在 +X 侧</text></g>
+<path d="M146 103H185" stroke="#163b3e"/></svg>
+<p><b>结构必改。</b> 屏幕板中心沿用 (40, 33)，板底 Z=20.4 mm。厂家 STEP 的插座向下伸出 5.6 mm，与支架实体交叠约 141.49 mm³。屏幕绕中心旋转 180° 后交叠量相同。背面小器件和四组 M3 柱、螺钉也有干涉。</p>
+<p>按图示方向，在支架上试切两个矩形通孔。插座孔中心 (58.8, 33)，尺寸 10 × 21 mm。背面小器件孔中心 (40.2, 32.8)，尺寸 5 × 12 mm。试切后支架仍为单一有效实体，两处静态交叠均降至零。</p>
+<p class="note">试切仅用于验证原因。四角 M3 固定、实际插头、线束弯折、装配次序与支架强度还未解决。带柱时，单根柱与支架交叠约 24.16 mm³。优先按实际固定方案重建托架和插接通道。</p>
+<small>原 29 项检查验证的是简化包络和算法行为。厂家模型增加了原样例省略的实体，原报告不能用于整机放行。</small>
+</section>
+</div>
+<section><h2>03　电路、PCB 与机壳</h2>
+<div class="scroll"><table><thead><tr><th>复核对象</th><th>结论</th><th>依据与处理</th></tr></thead><tbody>
+<tr><td>版本与连接</td><td class="ok">一致</td><td>核对工程、EDA 快照和裸板摘要。已保存的原理图与 PCB 网表 12 网、43 个联网引脚一致。U1.3 和 U1.14 悬空。原版 DRC 记录通过，110 段线与 17 个过孔均与中间表一致。</td></tr>
+<tr><td>板厂间距</td><td class="ok">初筛通过</td><td>按双层、约 1 oz、铣边初筛。原版最小线宽 0.24 mm，异网线线 0.467 mm，焊盘到线 0.299 mm，铜到板边 1.025 mm。过孔 Ø0.35/0.80 mm。仅检查标称圆焊盘和线段，未核签 Gerber、钻带、阻焊或丝印。</td></tr>
+<tr><td>信号回流</td><td class="todo">建议改版</td><td>当前靠 0.45 mm 地线串接，无地平面。SCLK 板内约 44.06 mm、换层一次，MOSI 约 55.92 mm，均未计线束。优先给 SPI 留连续地参考和邻近回流过孔，缩短线束。清理 ENC_B 第 93、94 段原路折返的重复铜线。</td></tr>
+<tr><td>U1 与 USB</td><td class="todo">需锁定排针</td><td>按 XIAO ESP32-S3 标准版、双排 7 针、节距 2.54 mm、载板排距 15.24 mm 复核。厂家 STEP 以排针阵列中心定位，模块板底假设 Z=10.1 mm，与上盖无静态交叠。USB 端面相对外壁内缩约 10.43 mm，需把线缆胶壳放入 17 × 19 mm 开口复查插拔，并安排天线与馈线路径。</td></tr>
+<tr><td>U1 引脚</td><td class="ok">可用，有条件</td><td>D0、D1、D3 接编码器和独立键。D4 / D5 为 I²C，D8 / D10 为时钟与 MOSI。D9 用作 CS，初始化写屏总线时禁用 MISO。D6 / D7 复用 UART0 的 TX / RX，分别接 DC / RST。调试走原生 USB，确认上电片选、复位和启动日志影响，建议为 CS 预留上拉。</td></tr>
+<tr><td>J1 彩屏</td><td class="todo">需锁定线束</td><td>按微雪 13892，1 至 8 为 VCC、GND、DIN、CLK、CS、DC、RST、BL。厂家图中 BL 经 1 kΩ 驱动三极管，板上接 3V3 对应该版本背光常亮。主板为 2.54 mm 排针，屏端为 PH2.0，需逐线映射并补电源极性丝印。37 × 30 mm 窗口相对 35.04 × 28.03 mm 有效区居中时单侧仅约 0.98 mm，需核对偏心。</td></tr>
+<tr><td>J2 温湿度</td><td class="todo">需固定设计</td><td>按 Adafruit 4885，板侧 1 至 4 分别接 GND、VIN、SDA、SCL。板侧 3V3 接模块 VIN，避开模块 3V 输出。默认地址 0x44，模块两路各带 10 kΩ 上拉。保留通风孔，补装配固定、插头和导线空间，检查合盖热偏差。</td></tr>
+<tr><td>3V3 预算</td><td class="stop">未闭合</td><td>仅由 U1 USB-C 供电。厂商数据表给出 USB 供电下 3V3 总负载测试值 1000 mA，含主板，Wiki 另列 700 mA 引脚取电口径。不能相加。三路 10 kΩ 上拉同时拉低约 0.99 mA。还缺实际模块版次、整屏背光最大值、传感器板及 Wi-Fi 并发峰值、线损与热余量。先核定最坏预算，收板测启动、联网和全亮瞬态。</td></tr>
+<tr><td>SW1 与键帽</td><td class="todo">候选待定</td><td>以 B3F-1020 作复核候选，6.5 × 4.5 mm 孔距与同行短接关系匹配。5 ±0.2 mm 高度对应柱塞空隙 0.1–0.5 mm，尚未计壳体公差。当前 Ø1.10 mm 是参考孔径上界，复核成品孔。柱塞缺少确定的回位、限位及防脱方案。旋钮帽须明确 D 轴配合或紧定方式。</td></tr>
+<tr><td>R1–R3、C1、C2</td><td class="todo">缺完整料号</td><td>10 kΩ 轴向电阻脚距 7.62、孔 Ø0.9。100 nF 脚距 2.54、10 µF / 10 V 脚距 2.00，均为 Ø0.8 孔。按实际引线、弯脚与高度复核。C2 的 1 脚接 3V3，补正极标识和 J1/J2 的 1 脚、电源标识。原定位圈线宽 0.127 mm，建议加粗。</td></tr>
+</tbody></table></div></section>
+<section><h2>04　下一版复验顺序</h2><ol>
+<li>先锁定编码器、按键、模块排针、电容电阻及两套线束的具体料号，核对焊接工艺。Bourns 对此系列不推荐手工焊接，需与样机工艺匹配。</li>
+<li>在新版副本修正 ENC1，调整 R2 与附近走线，复核电源预算、回流和丝印。重新导出网表、板体、Gerber 和钻孔数据，复核成品槽位与槽形。</li>
+<li>按厂家屏幕模型重建固定和线束通道。复查 USB、天线、感温板、旋钮、按键与四角锁付。保留原六例作软件回归，新装配另跑真实包络和检修路径。</li>
+<li>通过拟投板版本复核后再打样。收板先断电试装，再验证供电、显示、温湿度、灯光开关与调光、HA 双向同步。</li>
+</ol>
+<p class="note">本次只复核 R0.1，试改均在内存完成。未修改电路或 STEP，未下单。未确定型号的器件均按候选处理。</p></section>
+<section><h2>复核依据</h2>
+<p><a href="measurements.json">测量数据</a> · <a href="check.py">复核程序</a> · <a href="../checks/board_check.json">电气核对记录</a> · <a href="../stage0/pinout.csv">引脚与孔位</a> · <a href="../reports/eda.step">原生板体</a></p>
+<p><a href="https://www.bourns.com/docs/product-datasheets/pec11r.pdf">Bourns PEC11R，第 1–3 页</a> · <a href="https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf">Omron B3F，第 4 页</a> · <a href="https://www.jlc.com/portal/vtechnology.html">嘉立创工艺能力</a> · <a href="https://jlcpcb.com/capabilities/Capab">刚性板工艺参数</a></p>
+<p><a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/">Seeed 引脚、供电及模型</a> · <a href="https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf">XIAO 数据表，第 4、7 章</a> · <a href="https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor/pinouts">Adafruit SHT40</a></p>
+<p><a href="https://docs.waveshare.net/1.8inch_LCD_Module/">微雪 13892 参数</a> · <a href="https://www.waveshare.net/w/upload/9/95/1.8inch-LCD-Module-Schematic.pdf">屏幕原理图</a> · <a href="https://files.waveshare.com/wiki/1.8inch%20LCD%20Module/1_8inch-lcd-module.stp">厂家屏幕 STEP</a></p>
+<details><summary>如何复现</summary><p>在 AssemblyPilot 目录使用原 CAD 环境运行 <code>python -X utf8 preflight/check.py</code> 可复算板级数据，输出到标准输出。追加模型目录路径可复算结构数据。将微雪原始 STP 命名为 lcd.stp，Seeed 标准版模型压缩包中的 XIAO-ESP32S3 v2.step 命名为 xiao.step。脚本核对模型摘要。详见 measurements.json。脚本正常退出表示计算完成，生产放行始终为否。</p></details>
+</section></main></html>

@@ -1,0 +1,8 @@
+dist/
+dist-*/
+node_modules/
+vendor/
+*.exe
+*.ico
+__pycache__/
+.checks/

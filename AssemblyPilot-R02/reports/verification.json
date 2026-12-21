@@ -1,0 +1,79 @@
+{
+  "checks": {
+    "D1 拦截并指明 J1": true,
+    "D1 仅恢复异常项后回到 A": true,
+    "D2 拦截并指明 H5": true,
+    "D2 仅恢复异常项后回到 A": true,
+    "A 顺序集合与结论": true,
+    "A 枚举三条工艺允许路径": true,
+    "A 补锁、合盖和旋钮": true,
+    "A 五孔检修": true,
+    "B 顺序集合与结论": true,
+    "B 枚举三条工艺允许路径": true,
+    "B 补锁、合盖和旋钮": true,
+    "B 五孔检修": true,
+    "C 顺序集合与结论": true,
+    "C 枚举三条工艺允许路径": true,
+    "C2 顺序集合与结论": true,
+    "C2 枚举三条工艺允许路径": true,
+    "C2 补锁、合盖和旋钮": true,
+    "C2 五孔检修": true,
+    "C 闭环与逐条阻挡": true,
+    "所有案例均未放行生产": true,
+    "两端清空时检出途中 0.01 mm 挡片": true,
+    "起点重叠": true,
+    "终点重叠": true,
+    "近边界转复核": true,
+    "指定接触不放过穿透": true,
+    "通孔允许穿过，偏移后拦截": true,
+    "镜像基准拦截": true,
+    "共线基准拦截": true,
+    "C2 仅修改支架，消除工具约束": true
+  },
+  "restored": {
+    "D1": {
+      "status": "feasible",
+      "legal": [
+        "PTS",
+        "PST",
+        "SPT"
+      ],
+      "issues": []
+    },
+    "D2": {
+      "status": "feasible",
+      "legal": [
+        "PTS",
+        "PST",
+        "SPT"
+      ],
+      "issues": []
+    }
+  },
+  "release": false,
+  "diff": {
+    "changed": [
+      "carrier"
+    ],
+    "same_settings": true,
+    "removed_mm3": 127.23450247038664,
+    "added_mm3": 2.3931079340400174e-11,
+    "size_mm": [
+      9.0,
+      9.0,
+      2.0
+    ],
+    "center_mm": [
+      5.000000000000001,
+      33.0,
+      19.399999999999995
+    ],
+    "removed_edges": [
+      "T→S"
+    ],
+    "retained_edges": [
+      "P→T",
+      "S→P"
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+[
+  [
+    "Eisem/pcb-enclosure-clearance",
+    7568,
+    "# 装得上 · 嘉立创 EDA 装配净空回归",
+    [
+      "- **本机计算**需要保持服务运行并允许扩展外部交互。窗口读取打开时的 PCB 快照，导入 STEP 后按[对齐说明](viewer/README.md)设置基准和插拔规则。修改 PCB 后请重新打开窗口。服务监听 `127.0.0.1:8777`，按 Ctrl+C 停止。",
+      "以下示例使用仓库中的 J2 快照。仅加载 housing-v1.step 时通过，增加挡筋后仅在途中受阻，扫掠体与挡筋的交集为 13.6 mm³。",
+      "在专业版 4.1.128 中复现时，选中测试板 J2，打开「高级 → 装得上 → 三维净空检查」。在外壳选择框中先进入 `step-demo` 目录，按住 Ctrl 选中 `housing-v1.step` 和 `j2-rib.step`。规则选 `rules.json`，基准点选 `alignment.json`。点击「导入并预览」，确认显示 1",
+      "外壳导入后，由 [基准点配置](step-demo/alignment.json) 将 CAD 坐标刚性变换到 PCB 坐标。前三对点确定变换，第四对点复核，残差超过设定容限就终止。导入对齐后的 STEP 闭合实体与插头扫掠体做布尔相交。基准态的 J3 穿过圆孔，其路径包围盒虽与侧壁包围盒重叠，实体相交体积为零。",
+      "替换输入时用 `--pcb-before`、`--pcb-after` 指定同一 PCB 的两个坐标快照，以 `--shell-before`、`--shell-after` 指定使用同一 CAD 坐标系的两版 STEP。`--alignment` 提供 CAD 与 PCB 的对应点，`--rules` 提供插头的[包络尺寸、方向和行程](step"
+    ]
+  ],
+  [
+    "humbertcleopatr-hash/mechpcb-studio",
+    15030,
+    "# MechPCB Studio —— 基于嘉立创 `.eprj3` 与 OpenCASCADE 的板壳机电三维零干涉闭环协同 Agent",
+    [
+      "1. **二维 DRC 全绿 ≠ 三维能装进外壳**：PCB 在二维规则检查中 `DRC = 0`，但装入带热熔螺母柱、加强筋与上下公母止口的外壳时，四角贴片阻容/大模块极易与螺柱压环穿模干涉，高器件顶穿上盖。",
+      "2. **接口厚壁与内缩阻挡（插头插不进）**：只按 Type-C 金属舌片开孔而未在外壁铣出 `12.8 × 7.0 mm` 数据线塑胶外模沉台，或 PCB 上 Type-C 内缩离板边过远，导致外壳做出来后标准数据线根本插不到底。",
+      "4. **跨软件手工返工繁琐**：每次结构缩体或避让微调，都需要在 EDA 与 3D CAD 之间反复手工挪元件、拆线重连、重新导出 STEP 核对。",
+      "**MechPCB Studio (`v0.4.1`)** 将嘉立创官方原生 `lceda-pro` CLI 与 Python `build123d`（OpenCASCADE 工业级 B-rep 几何内核）深度耦合，实现 **`.epro2`/`.eprj3` 无损直读 → 3D 模型覆盖率审计与无模型 IPC 保守包络兜底 → 板壳与 1:1 定",
+      "| **碰撞后反向改 PCB 重布铜线（Surgical ECO）** | ❌ 无 3D 碰撞反馈 | ❌ **只读不写**（发现撞壳只能人工回 PCB 手改重画） | ✅ **二维 8 方向极坐标逃逸推挤 + 自动绕障重连铜线 + 丝印防压焊盘 + 原生 `ERC=0 & DRC=0` 事务回滚** |"
+    ]
+  ],
+  [
+    "Surr3nder1900/casefit",
+    19676,
+    "# CaseFit — PCB 到外壳的参数化协同生成器",
+    [
+      "> 读一块 PCB 的尺寸与器件高度，自动生成带正确避让与公差的参数化外壳，改一个数字就能整体重生成。",
+      ".epro2 工程 / 参数 → 封装包围盒自动识接口 + 支撑柱碰撞预警 → 外壳+上盖三方联检（可自动求解） → STEP / STL / 打印姿态上盖 / 交互式 3D HTML 报告",
+      "│   ├── test_epro2.py        # 解析测试（合成工程 + 非原点/圆弧/线段板框 + 碰撞预警 + 真实回归）",
+      "| 18 | 支撑柱与板上器件碰撞预警（圆-矩形精确距离） | 柱身压器件封装报 `critical`，距柱边不足余量报 `warning`；`--strict-standoffs` 拒绝导出 | `pytest -k standoff_collision` | 主控板实测检出 CN1（3.42mm）、开关板检出 R3（3.84mm）；安装孔对位后",
+      "### 案例 E 的插接窗口：不撞墙，但插头得进得来"
+    ]
+  ],
+  [
+    "rtd-Ds/mecheda-sync",
+    9873,
+    "# MechEDA-Sync",
+    [
+      "- 支持 `cnc_alu` **内顶导热凸台精确压紧导热垫（25% 压缩率）+ 外顶盲槽散热鳍片**、毛坯期顶底圆角/CNC 倒角、构造式开孔 45° 引导喇叭口 + 安全夹紧插头沉台、外腰线止口局部加厚、真 45° 等边三角斜肋加强筋（含防撞近壁桥接）及无孔板 `board_edge_slot` 夹板卡槽；",
+      "# 5. 真机 lceda-pro 导出精细 PCBA STEP 并装入外壳装配体（可选）"
+    ]
+  ],
+  [
+    "1531561/shellsync",
+    4254,
+    "# 板壳协同 ShellSync｜让外壳改版自动传导到 PCB 板",
+    [
+      "| 磁铁避让孔 / 异形板框（C2/C5 决策后） | 规划中 | 待 C2 决策 |"
+    ]
+  ],
+  [
+    "microcontrollerYuki/easyeda-pcb-fit-check",
+    1998,
+    "# PCB 改版装配兼容性检查工具",
+    [
+      "工具生态赛道参赛项目。PCB 改版后，安装孔或板边接口的偏移可能让新版 PCB 无法沿用已经定型的外壳或治具。本工具读取嘉立创 EDA 专业版 `.eprj3` 工程中的 PCB 数据，依据同一装配原点、方向和毫米单位，对照外壳或治具的尺寸及公差进行二维检查。"
+    ]
+  ],
+  [
+    "dzsyyds/eprj3-jigcraft",
+    5345,
+    "# eprj3-jigcraft（智治）",
+    [
+      "面向 **嘉立创EDA专业版（`lceda-pro`）** 的确定性 DFT 针床测试治具与板壳机电协同编译引擎：读取任意 `.eprj3` 工程或在线会话，自动求解 Pogo-Pin 针床探针布局，一键生成 1:1 可打板测试底板 PCB（0 DRC）、可发三维猴打印与导入 SolidWorks 的 B-Rep 3D 夹具/外壳（STEP / S",
+      "probe_plan.json + overlay.svg  ──(DFT 探针求解 + 间距碰撞/无露铜诊断)",
+      "├──► [gen-pcb]   1:1 镜像针床底板 PCB (自动布线 + 0 DRC)",
+      "- **导出 PCB 治具快照 (JSON)**：导出 `<project>_jigcraft_snapshot.json`，可直接通过 `jigcraft extract --eprj3 <snapshot>.json -o dut_ir.json` 消费；",
+      "| **G3** | 1:1 针床测试底板 PCB 自动生成 | 25% | 镜像误差 `< 0.01 mm`、布通率 `100%`、`PCB_Drc` 违规数 `0` | 已通过 |"
+    ]
+  ],
+  [
+    "XinOrigin/pogoforge",
+    17736,
+    "# PogoForge（探针工坊）",
+    [
+      "> **一键把嘉立创 EDA 专业版（`.eprj3` / `.epcb2` / `.zip`）电路板，1 秒自动编译成「完整 3 层机电一体测试治具（1:1 探针载板 + 真多边形 CNC 狗骨 FR4 定位框 + 水密流形 3D 顶层压板 `.dxf/.stl/.scad`）+ BOM/烧录测试脚本」—— 经真实官方 v4.1.126 无头引擎",
+      "- **可缩放 2D 交互显微镜 + 一键下载 11 文件包**：支持滚轮缩放/拖拽与探针点击联动高亮，一键打包下载完整 11 文件 3 层治具 `.zip`；",
+      "- 👉 **[`https://xinorigin.github.io/pogoforge/?demo=cybertrack`](https://xinorigin.github.io/pogoforge/?demo=cybertrack)**（`CyberTrack-A4` 4 层 L 形 108 针 ICT 治具，`ict` + `P50` +",
+      "2. **量产 NPI/ICT 针床治具**：手工挑选数十上百个测试点既要躲避高器件、遵守 IPC-9704 大尺寸 MLCC 电容微应变避让（防顶针压裂陶瓷电容），又要默认禁扎已回流焊的 SMD 焊脚、核算 8 kgf 级顶针防弯支撑柱与公母铜柱压合栈叠，还要手工绘制可加工 CNC 狗骨定位框与顶层压板。",
+      "> 3. **五金与探针**：按 `fixture_bom.csv` 买 `R75-3W` 针套 + `P75-H2/E2` 探针（10 颗约 ¥8）+ 4 根标准 `M3×15mm` 公母铜柱 + `M3×0.5mm` 垫片与手拧螺母（约 ¥6），手焊针套并拧紧四角铜柱即可一压烧录。"
+    ]
+  ],
+  [
+    "Edward-e-o/Shell2Eprj-JLCEDA-MCAD",
+    16252,
+    "# Shell2Eprj：嘉立创板壳防废板",
+    [
+      "硬件产品化过程中，**70% 以上属于“先定结构外壳（SolidWorks/CAD），再在受限空间内画 PCB”或“结构改版压薄迫使 PCB 避让”的反向协同场景**。",
+      "- 双击根目录 **`启动_Shell2Eprj插件工作台.bat`**（或运行 `python -m shell2eprj.cli ui`）即可打开中文图形化工作台：浏览 `.eprj3` / `.epro2`（自动无损转换且**自动复制安全副本，绝不改动原工程**）、一键运行、查看 3D 交互碰撞图、定位输出目录或直接拉起嘉立创 EDA 专业版",
+      "- **缺模型/网格漏导覆盖率红线（Case 06）**：逐颗比对 `.epcb2` 位号表与导出 STEP 实体，精确分类 `mapped / no_model / mesh_dropped / no_height` 并生成预填封装尺寸的 `height_override.template.json`；存在未覆盖器件时强制标为 **`INCOMP",
+      "一页式工程总验收页见 [ACCEPTANCE_SUMMARY.html](ACCEPTANCE_SUMMARY.html) 与 [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md)；离线 3D 交互碰撞体检页见 `tests/cases/*/case0*_3d_report.html`。",
+      "# ① 三维防废板审计（含沉板撞基板 + 外部外壳碰撞）"
+    ]
+  ],
+  [
+    "liyufuxin/Far-Bridge",
+    8112,
+    "# 遥远的桥 Far Bridge",
+    [
+      "3. 选择 V1，输入「螺丝刀直径 10 mm，最小间隙 0.5 mm」，点击「检查工具空间」。C1 向左试移 1.5 mm 后四处均通过。V2 的螺钉轴线随 CAD 孔心改变，同样的工具条件下试移量为 1 mm。工具空间通过不能替代孔销配合结论。",
+      "打开 access.html，或用 `node pack-access.js` 生成单文件版。拖动金色 C1，点下方孔号查看剖面。默认 H3 螺钉头侧隙约 +1 mm，工具投影间隙约 −1 mm，存在工具干涉。分别试用左移 2 mm 和降低元件两个方案。按钮载入独立示例，不改动工程。执行 `node test-access.js` 验证碰撞、接触、"
+    ]
+  ],
+  [
+    "cdh66666/lev-orb",
+    21641,
+    "# lev-orb 底座控制板 · AI 驱动的硬件开发工作流",
+    [
+      "│  ├─ 07-机械装配与接口说明.md     v4 规整布局：板框/紧固件/接口贴边/按键/装配顺序/净高/机械校验",
+      "│  ├─ 08-3D装配与采购清单.md       第 9 轮：整机 3D 建模尺寸/装配顺序、底座 BOM 27 料号、整机新增采购 22 项、预算",
+      "├─ test_05_pcb_layout.py       PCB 布局契约（Ø100 / 64 位号 / 0 碰撞 / 孔 / 禁布区 / 19 丝印 / 正交 / 行列）",
+      "| `python workflow/pcb_layout.py` | **PCB 布局校验 + 计划**：mm 规格 → mil 计划，查板内/碰撞/孔/禁布区/正交朝向/行列对齐/禁止文字压盖 | `ok=true, errors=[], n_components=64, n_texts=19, outline_points=129, orth",
+      "| `test_05_pcb_layout.py` | 布局契约（纯数据）：64 位号=网表；旋转后全包围盒在 R50（Ø100）板内、0 碰撞（0.05mm 间隙）、不碰安装孔；4×Ø3.2 非金属化孔在 R45.5；顶/底天线禁布区规则 `[5,6,7]` 只允许 U1 自身；19 条丝印标签不压器件/孔/彼此/板边；**64/64 正交朝向（"
+    ]
+  ],
+  [
+    "C29999/pcb-jlc-design.2.0",
+    40250,
+    "# PCB-JLC-Design",
+    [
+      "| 焊接与分组调试 | 双面器件定位、装配顺序、独立的焊接/测试记录及有证据的采购追溯 |"
+    ]
+  ]
+]

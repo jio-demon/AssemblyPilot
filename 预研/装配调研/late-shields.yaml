@@ -1,0 +1,7 @@
+build:
+  - step: base
+    add: [base]
+  - step: fasteners
+    add: [front_screw, rear_screw, side_bolt, clamp_bolt, clamp_nut]
+  - step: shields
+    add: [shelf, cover]

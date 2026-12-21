@@ -1,0 +1,847 @@
+{
+  "date": "2026-12-19",
+  "release": false,
+  "original_cam_sha256": "06f0c75c11a00aae211dfb5b64845ec7e1272d0b421407e3d4355501115f2cdd",
+  "cam_comparison": {
+    "Gerber_TopLayer.GTL": true,
+    "Gerber_BottomLayer.GBL": true,
+    "Gerber_TopSilkscreenLayer.GTO": true,
+    "Gerber_BottomSilkscreenLayer.GBO": true,
+    "Gerber_TopSolderMaskLayer.GTS": true,
+    "Gerber_BottomSolderMaskLayer.GBS": true,
+    "Gerber_BoardOutlineLayer.GKO": true,
+    "Gerber_DrillDrawingLayer.GDD": true,
+    "Drill_PTH_Through.DRL": true,
+    "Drill_NPTH_Through.DRL": true,
+    "Drill_PTH_Through_Via.DRL": true,
+    "FlyingProbeTesting.json": true,
+    "PCB下单必读.txt": true
+  },
+  "comparison_method": [
+    "通过",
+    "原包与复导",
+    "13 个 CAM 条目逐一比对。略去导出时间，解析实际使用的光圈，忽略未用光圈定义后，各层指令一致。",
+    "原包保持原样。原生 STEP 排除时间与产品名随机尾码后相同。复测包不另发生产。"
+  ],
+  "checks": {
+    "P1.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "Panel.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "Panel.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "client": {
+    "components": [
+      "U1",
+      "J1",
+      "J2",
+      "ENC1",
+      "SW1",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "C1",
+      "C2"
+    ],
+    "trackCount": 115,
+    "viaCount": 17,
+    "pours": 2,
+    "poured": 2,
+    "pass": true,
+    "details": []
+  },
+  "board": {
+    "native_size": [
+      109.97481991363995,
+      65.97473202946395,
+      1.600050800102
+    ],
+    "datum": "PCB x,y; translate Z +6 mm in chassis",
+    "drill_x_y_d": {
+      "H1": [
+        5.00001,
+        5.00001,
+        2.900006
+      ],
+      "H2": [
+        105.00021,
+        5.00001,
+        2.900006
+      ],
+      "H3": [
+        5.00001,
+        33.000066,
+        2.900006
+      ],
+      "H4": [
+        5.00001,
+        61.000122,
+        2.900006
+      ],
+      "H5": [
+        105.00021,
+        61.000122,
+        2.900006
+      ]
+    },
+    "step_solids": 1,
+    "matches_SCH_and_PCB": 45,
+    "unused": [
+      "U1.3",
+      "U1.14"
+    ],
+    "nets": 12,
+    "pcbDRC": true,
+    "schDRC": [],
+    "sha256": {
+      "PanelR02\\PanelR02.eprj3": "4aa89ec69bde7669a9c960978864e57451e9b490da25931a8389422218b6291d",
+      "PanelR02\\pcb\\Panel.epcb2": "bdb7ea1400daf9cdb2b512056d6566bb089067183bbea2ee78380b16eeaf3ab1",
+      "PanelR02\\sch\\Panel\\P1.esch2": "efb20d23029a1d6614680ce6e588069649e4bab3272b65007adc29e1153e1a1d",
+      "PanelR02\\sch\\Panel\\Panel.ecfg": "954632935b17416124115f00b000405e3c3784a474082c6bfdca8b78d38ad57e"
+    },
+    "slot_arc_centers_and_radius": [
+      [
+        85.4,
+        33.0,
+        0.95
+      ],
+      [
+        85.4,
+        35.0,
+        0.95
+      ],
+      [
+        98.6,
+        33.0,
+        0.95
+      ],
+      [
+        98.6,
+        35.0,
+        0.95
+      ]
+    ]
+  },
+  "rerun": {
+    "revision": "R0.2",
+    "release": false,
+    "pcb": {
+      "connected": 45,
+      "nets": 12,
+      "tracks": 115,
+      "vias": 17,
+      "lengths_mm": {
+        "SCLK": 40.787,
+        "MOSI": 42.689,
+        "3V3": 121.484,
+        "KEY": 54.818,
+        "ENC_A": 46.162,
+        "ENC_B": 53.249,
+        "SDA": 48.919,
+        "SCL": 44.392,
+        "LCD_CS": 58.711,
+        "LCD_DC": 23.393,
+        "LCD_RST": 44.534,
+        "GND": 181.692
+      },
+      "via_by_net": {
+        "ENC_A": 1,
+        "ENC_B": 2,
+        "SDA": 1,
+        "SCL": 1,
+        "LCD_DC": 1,
+        "LCD_RST": 3,
+        "GND": 8
+      },
+      "pours": 2,
+      "clearance_mm": {
+        "track/track": [
+          0.33711,
+          "3V3/L1/16",
+          "LCD_DC/L1/73"
+        ],
+        "track/via": [
+          0.36388,
+          "LCD_CS/L2/66",
+          "LCD_RST/via7"
+        ],
+        "pad/track": [
+          0.275,
+          "SCLK/L1/3",
+          "U1.5"
+        ],
+        "via/via": [
+          1.77391,
+          "LCD_DC/via6",
+          "GND/via12"
+        ],
+        "pad/via": [
+          0.45405,
+          "LCD_RST/via9",
+          "J1.8"
+        ],
+        "pad/pad": [
+          0.5,
+          "C2.1",
+          "C2.2"
+        ]
+      },
+      "copper_edge_mm": 1.38,
+      "source": "bdb7ea1400daf9cdb2b512056d6566bb089067183bbea2ee78380b16eeaf3ab1",
+      "drc": true
+    },
+    "encoder": {
+      "arcs": [
+        [
+          85.4,
+          33.0,
+          0.95
+        ],
+        [
+          85.4,
+          35.0,
+          0.95
+        ],
+        [
+          98.6,
+          33.0,
+          0.95
+        ],
+        [
+          98.6,
+          35.0,
+          0.95
+        ]
+      ],
+      "pitch_mm": 13.2,
+      "target_pitch_mm": 13.2,
+      "delta_per_side_mm": 0.0,
+      "width_mm": 1.9,
+      "length_mm": 3.9,
+      "ratio": 2.053,
+      "nominal_1p8_by_2p6_corner_margin_mm": 0.001317
+    },
+    "cam": {
+      "sha256": "62e12b114072eb151b2da8e40637b675cfbf49b93d399e25d8e4fdab49a16012",
+      "slots": [
+        [
+          1.9,
+          85.4,
+          35,
+          85.4,
+          33
+        ],
+        [
+          1.9,
+          98.6,
+          35,
+          98.6,
+          33
+        ]
+      ],
+      "round_pads": 45,
+      "vias_repeated": 17,
+      "npth": 5,
+      "gerber_regions": {
+        "TopLayer.GTL": [
+          {
+            "area_mm2": 5082.7998,
+            "via_centers_mm": [
+              [
+                76.75,
+                34.0
+              ],
+              [
+                49.0,
+                50.0
+              ],
+              [
+                55.5,
+                53.0
+              ],
+              [
+                70.0,
+                55.5
+              ],
+              [
+                80.0,
+                53.0
+              ],
+              [
+                87.0,
+                52.0
+              ],
+              [
+                88.0,
+                59.0
+              ]
+            ]
+          },
+          {
+            "area_mm2": 20.4263,
+            "via_centers_mm": [
+              [
+                66.5,
+                50.5
+              ]
+            ]
+          }
+        ],
+        "BottomLayer.GBL": [
+          {
+            "area_mm2": 5221.2983,
+            "via_centers_mm": [
+              [
+                76.75,
+                34.0
+              ],
+              [
+                49.0,
+                50.0
+              ],
+              [
+                55.5,
+                53.0
+              ],
+              [
+                66.5,
+                50.5
+              ],
+              [
+                70.0,
+                55.5
+              ],
+              [
+                80.0,
+                53.0
+              ],
+              [
+                87.0,
+                52.0
+              ],
+              [
+                88.0,
+                59.0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "models": {
+      "vendor_hash": {
+        "lcd.stp": "74b8f0886dcf630470dc995664fc16df91dd0f4fc0023dfb9963d9b82c2de55e",
+        "xiao.step": "870ad45c7af5d92324cec4c6ae65fbf86e3b049d5a97ab9ffd9039ebd73455dd"
+      },
+      "lcd": [
+        {
+          "name": "BOARD1_8INCH_LCD_MODULE",
+          "xyz_mm": [
+            [
+              11.7403,
+              15.9903,
+              20.4
+            ],
+            [
+              68.2597,
+              50.0097,
+              22.0
+            ]
+          ],
+          "tray_mm3": 0.0,
+          "cover_mm3": 0.0,
+          "hardware_mm3": 0.0,
+          "lead_mm3": 0.0
+        },
+        {
+          "name": "R31_8INCH_LCD_MODULE_ASM",
+          "xyz_mm": [
+            [
+              39.6903,
+              37.4529,
+              19.94
+            ],
+            [
+              41.3368,
+              38.3029,
+              20.399
+            ]
+          ],
+          "tray_mm3": 0.0,
+          "cover_mm3": 0.0,
+          "hardware_mm3": 0.0,
+          "lead_mm3": 0.0
+        },
+        {
+          "name": "R21_8INCH_LCD_MODULE_ASM",
+          "xyz_mm": [
+            [
+              39.6902,
+              29.8331,
+              19.94
+            ],
+            [
+              41.3367,
+              30.6831,
+              20.399
+            ]
+          ],
+          "tray_mm3": 0.0,
+          "cover_mm3": 0.0,
+          "hardware_mm3": 0.0,
+          "lead_mm3": 0.0
+        },
+        {
+          "name": "R11_8INCH_LCD_MODULE_ASM",
+          "xyz_mm": [
+            [
+              39.6903,
+              35.6749,
+              19.94
+            ],
+            [
+              41.3368,
+              36.5249,
+              20.399
+            ]
+          ],
+          "tray_mm3": 0.0,
+          "cover_mm3": 0.0,
+          "hardware_mm3": 0.0,
+          "lead_mm3": 0.0
+        },
+        {
+          "name": "Q11_8INCH_LCD_MODULE_ASM",
+          "xyz_mm": [
+            [
+              38.0116,
+              31.668,
+              19.85
+            ],
+            [
+              41.593,
+              34.568,
+              20.4
+            ]
+          ],
+          "tray_mm3": 0.0,
+          "cover_mm3": 0.0,
+          "hardware_mm3": 0.0,
+          "lead_mm3": 0.0
+        },
+        {
+          "name": "C11_8INCH_LCD_MODULE_ASM",
+          "xyz_mm": [
+            [
+              39.6903,
+              28.0549,
+              19.94
+            ],
+            [
+              41.3368,
+              28.9049,
+              20.399
+            ]
+          ],
+          "tray_mm3": 0.0,
+          "cover_mm3": 0.0,
+          "hardware_mm3": 0.0,
+          "lead_mm3": 0.0
+        },
+        {
+          "name": "1_8INCH-128X160-TFT",
+          "xyz_mm": [
+            [
+              17.0747,
+              16.0006,
+              22.0
+            ],
+            [
+              62.9109,
+              50.0091,
+              24.8
+            ]
+          ],
+          "tray_mm3": 0.0,
+          "cover_mm3": 0.0,
+          "hardware_mm3": 0.0,
+          "lead_mm3": 0.0
+        },
+        {
+          "name": "HP2_0-8PIN-SMT",
+          "xyz_mm": [
+            [
+              16.9422,
+              23.0403,
+              14.8
+            ],
+            [
+              25.4475,
+              42.9425,
+              20.4
+            ]
+          ],
+          "tray_mm3": 0.0,
+          "cover_mm3": 0.0,
+          "hardware_mm3": 0.0,
+          "lead_mm3": 0.0
+        }
+      ],
+      "angle_deg": 180,
+      "removed": {
+        "HEX_STUDS-M3XH6": 4,
+        "PM3X5-SCREW": 4
+      },
+      "lcd_holes_mm": [
+        [
+          14.25,
+          18.5,
+          3.0
+        ],
+        [
+          14.25,
+          47.5,
+          3.0
+        ],
+        [
+          65.75,
+          18.5,
+          3.0
+        ],
+        [
+          65.75,
+          47.5,
+          3.0
+        ]
+      ],
+      "socket_tray_distance_mm": 1.1403,
+      "xiao_mm": [
+        [
+          73.11,
+          45.086,
+          10.1
+        ],
+        [
+          90.89,
+          67.568,
+          14.56
+        ]
+      ],
+      "xiao_cover_mm3": 0.0,
+      "usb_recess_mm": 10.432,
+      "local_hash": {
+        "06_carrier_C2.step": "c7f73b1abf477694f333d1d1637fb3b3a47f37ce86ef285d5ef6b3da2f41ee7c",
+        "07_cover.step": "5349854272eb5e94e0db2d99309acb2f89fc8302f533bee12c9d23e8be32e349",
+        "05_display_proxy.step": "9d4b7364b65bae6e96845e062367914285eba66708b7b6a0fbeabb245b79e452",
+        "PanelR02_C2.step": "32de3449e6817ea4cdc93dd945b5d7aecaf385582879b1c41eb6e58722fcf856"
+      }
+    }
+  },
+  "p0": {
+    "checks": {
+      "D1 拦截并指明 J1": true,
+      "D1 仅恢复异常项后回到 A": true,
+      "D2 拦截并指明 H5": true,
+      "D2 仅恢复异常项后回到 A": true,
+      "A 顺序集合与结论": true,
+      "A 枚举三条工艺允许路径": true,
+      "A 补锁、合盖和旋钮": true,
+      "A 五孔检修": true,
+      "B 顺序集合与结论": true,
+      "B 枚举三条工艺允许路径": true,
+      "B 补锁、合盖和旋钮": true,
+      "B 五孔检修": true,
+      "C 顺序集合与结论": true,
+      "C 枚举三条工艺允许路径": true,
+      "C2 顺序集合与结论": true,
+      "C2 枚举三条工艺允许路径": true,
+      "C2 补锁、合盖和旋钮": true,
+      "C2 五孔检修": true,
+      "C 闭环与逐条阻挡": true,
+      "所有案例均未放行生产": true,
+      "两端清空时检出途中 0.01 mm 挡片": true,
+      "起点重叠": true,
+      "终点重叠": true,
+      "近边界转复核": true,
+      "指定接触不放过穿透": true,
+      "通孔允许穿过，偏移后拦截": true,
+      "镜像基准拦截": true,
+      "共线基准拦截": true,
+      "C2 仅修改支架，消除工具约束": true
+    },
+    "restored": {
+      "D1": {
+        "status": "feasible",
+        "legal": [
+          "PTS",
+          "PST",
+          "SPT"
+        ],
+        "issues": []
+      },
+      "D2": {
+        "status": "feasible",
+        "legal": [
+          "PTS",
+          "PST",
+          "SPT"
+        ],
+        "issues": []
+      }
+    },
+    "release": false,
+    "diff": {
+      "changed": [
+        "carrier"
+      ],
+      "same_settings": true,
+      "removed_mm3": 127.23450247038664,
+      "added_mm3": 2.3931079340400174e-11,
+      "size_mm": [
+        9.0,
+        9.0,
+        2.0
+      ],
+      "center_mm": [
+        5.000000000000001,
+        33.0,
+        19.399999999999995
+      ],
+      "removed_edges": [
+        "T→S"
+      ],
+      "retained_edges": [
+        "P→T",
+        "S→P"
+      ]
+    }
+  },
+  "c2_sequence": [
+    "SPT"
+  ],
+  "bom_pages": {
+    "58520428": {
+      "url": "https://item.szlcsc.com/58520428.html",
+      "generated": "2026-12-19T07:28:48.900Z",
+      "sku": "C54950807",
+      "brand": "LCKELEC(联晟欣)",
+      "mpn": "LCK-PH13-25418PC60D30-G4PT0",
+      "desc": "1x8P 间距:2.54mm 方针 直插",
+      "package": "插件,P=2.54mm",
+      "price": 0.1846,
+      "stock": 970,
+      "ratio": 10,
+      "minBuyNumber": 1
+    },
+    "3890459": {
+      "url": "https://item.szlcsc.com/3890459.html",
+      "generated": "2026-12-19T07:28:49.354Z",
+      "sku": "C3325863",
+      "brand": "Amphenol",
+      "mpn": "10129378-904001BLF",
+      "desc": "1x4P 间距:2.54mm 方针 直插",
+      "package": "插件,P=2.54mm",
+      "price": 1.344,
+      "stock": 370,
+      "ratio": 5,
+      "minBuyNumber": 1
+    },
+    "766027": {
+      "url": "https://item.szlcsc.com/766027.html",
+      "generated": "2026-12-19T07:27:47.872Z",
+      "sku": "C722171",
+      "brand": "OMRON(欧姆龙)",
+      "mpn": "B3F-1020",
+      "desc": "6*6*5mm 直插 轻触开关",
+      "package": "插件-4P,6x6mm",
+      "price": 0.5136,
+      "stock": 1030,
+      "ratio": 5,
+      "minBuyNumber": 1
+    },
+    "3159132": {
+      "url": "https://item.szlcsc.com/3159132.html",
+      "generated": "2026-12-19T07:30:12.302Z",
+      "sku": "C2903381",
+      "brand": "VO(翔胜)",
+      "mpn": "MF1/8W-10K±1%-ST26",
+      "desc": "金属膜电阻 10kΩ ±1% 125mW",
+      "package": "插件,D2.3xL3.7mm",
+      "price": 0.0295,
+      "stock": 2300,
+      "ratio": 100,
+      "minBuyNumber": 1
+    },
+    "1711018": {
+      "url": "https://item.szlcsc.com/1711018.html",
+      "generated": "2026-12-19T07:28:49.902Z",
+      "sku": "C1620173",
+      "brand": "VISHAY(威世)",
+      "mpn": "K104K15X7RF53L2",
+      "desc": "100nF ±10% 50V",
+      "package": "插件,P=2.5mm",
+      "price": 0.3513,
+      "stock": 21040,
+      "ratio": 5,
+      "minBuyNumber": 1
+    },
+    "146020": {
+      "url": "https://item.szlcsc.com/146020.html",
+      "generated": "2026-12-19T07:29:15.816Z",
+      "sku": "C134710",
+      "brand": "Lelon(立隆)",
+      "mpn": "SJA100M1VBK-0507",
+      "desc": "10uF ±20% 35V",
+      "package": "插件,D5xL7mm",
+      "price": 0.2123,
+      "stock": 70,
+      "ratio": 10,
+      "minBuyNumber": 1
+    },
+    "334757": {
+      "url": "https://item.szlcsc.com/334757.html",
+      "generated": "2026-12-19T07:28:20.337Z",
+      "sku": "C359940",
+      "brand": "Waveshare(微雪电子)",
+      "mpn": "1.8inch LCD Module",
+      "desc": "树莓派 1.8寸LCD 迷你显示屏 扩展板 SPI接口 支持Arduino",
+      "package": "-",
+      "price": 42.89,
+      "stock": 0,
+      "ratio": 1,
+      "minBuyNumber": 1
+    },
+    "44458918": {
+      "url": "https://item.szlcsc.com/44458918.html",
+      "generated": "2026-12-19T07:28:50.933Z",
+      "sku": "C42431788",
+      "brand": "JXTCONN(聚兴泰)",
+      "mpn": "PZ2.54-1X40P-H25",
+      "desc": "插针结构：1x40P 间距：2.54mm 安装方式：直插 排数：单排 方针",
+      "package": "插件,P=2.54mm",
+      "price": 1.0114,
+      "stock": 2285,
+      "ratio": 5,
+      "minBuyNumber": 1
+    },
+    "3995992": {
+      "url": "https://item.szlcsc.com/3995992.html",
+      "generated": "2026-12-19T07:37:08.873Z",
+      "sku": "C3430676",
+      "brand": "VISHAY(威世)",
+      "mpn": "RNC55J2701FSB14",
+      "desc": "金属膜电阻 2.7kΩ ±1% 125mW",
+      "package": "插件,D2.4xL6.4mm",
+      "price": 3.63,
+      "stock": 0,
+      "ratio": 1,
+      "minBuyNumber": 1
+    }
+  },
+  "review": [
+    [
+      "通过",
+      "工程一致性",
+      "原工程 4 个源文件与复测摘要相同。三份格式检查各 0 错误、0 警告、1 条 REF_UNVERIFIABLE 信息。",
+      "CLI 4.1.128 重开工程后回读。11 位号、12 网、45 联网脚一致。U1.3 和 U1.14 为 NC。"
+    ],
+    [
+      "通过",
+      "布线与覆铜",
+      "PCB DRC 通过，原理图未报错。115 段，17 过孔，双面 GND 已重建。SCLK、MOSI 顶层无过孔。",
+      "不计覆铜的异网最小名义边距 0.275 mm。装实线后再测波形及电源。"
+    ],
+    [
+      "通过",
+      "原包与复导",
+      "13 个 CAM 条目逐一比对。略去导出时间，解析实际使用的光圈，忽略未用光圈定义后，各层指令一致。",
+      "原包保持原样。原生 STEP 排除时间与产品名随机尾码后相同。复测包不另发生产。"
+    ],
+    [
+      "确认后投板",
+      "钻孔导入",
+      "45 个圆焊盘孔、2 个金属化 G85 槽、17 个过孔、5 个 Ø2.9 非金属孔。PTH 主文件已含单列的 17 个过孔。",
+      "板厂确认过孔只加工一次。核预览孔位、金属化和成品尺寸。不要自行删 DRL 文件。"
+    ],
+    [
+      "阻断投板",
+      "ENC1 卡脚",
+      "槽距 13.2 和引脚偏移 7.5 mm 符合无按压版。圆端槽 1.90×3.90 对 1.80×2.60 居中矩形角点仅余 0.00132 mm。",
+      "按固定刀路、刀径减 0.08 mm 示意，角点余量约 −0.03868 mm。量两侧卡脚及弹性，核最小成品槽与保持力。"
+    ],
+    [
+      "阻断投板",
+      "ENC1 工艺",
+      "厂家建议三个信号孔 Ø1.0 至 1.1。现 Ø1.05 若采用常规公差，范围为 0.97 至 1.18 mm。厂家不推荐手焊。",
+      "先取得孔槽公差、波峰焊或经验证的代焊方案。无法满足就换封装或改板并重跑。"
+    ],
+    [
+      "确认后投板",
+      "U1、J1、J2",
+      "孔径 Ø1.05，节距 2.54。若方针为 0.64，对角约 0.905，按最小孔 0.97 仅余直径差 0.065 mm。",
+      "实测最大对角、排距及插接高度。U1 USB 朝 +Y，排距 15.24。1.05 孔的理论方针边长极限约 0.686（按最小孔）。"
+    ],
+    [
+      "待验证",
+      "SW1 与 R3",
+      "6.5×4.5，孔 Ø1.0。同行导通符合顶视图，工程编号按网分组。10 kΩ 闭合约 0.33 mA，低于额定 1–50 mA，高于参考 10 µA@1 V。",
+      "验证低电流接触和消抖。可试 R3 取 2.7 kΩ，闭合约 1.22 mA。改值须同步图纸，主表保留 10 kΩ。"
+    ],
+    [
+      "核对尺寸",
+      "R1–R4、C1、C2",
+      "电阻本体 3.7 mm，孔距 7.62。C1 标称脚距差 0.04，坐高 5.6 低于 6。C2 候选 35 V、Ø5×7、脚距 2，图中 10 V。",
+      "确认引脚可过 Ø0.9 / Ø0.8 孔，C2 直径无模型余量，核最大尺寸和极性。确认耐压替代后更新物料属性。"
+    ],
+    [
+      "待验证",
+      "屏幕与总线",
+      "J1 第 1、8 脚均接 3V3，背光常亮。D6、D7 复用 UART0，D9 作 CS。R4 使 CS 上拉。",
+      "断电查 8 芯通断。固件禁用冲突串口和默认 MISO，先拉高 CS 再复位屏，低速 SPI 模式 0 起测，显示转 180°。"
+    ],
+    [
+      "待验证",
+      "温湿度与电源",
+      "J2 的 3V3 供 VIN，4885 板自带上拉。USB 供电时 Seeed 表 4-2 的 1000 mA 含主板。4 个 10 kΩ 全低名义合计 1.32 mA。",
+      "外设余量须扣除主板峰值。屏、背光和传感器峰值未实测。先台架核 Wi-Fi 发射、全亮及采样同时工作时的 3V3 压降和复位。"
+    ],
+    [
+      "通过",
+      "四阶段数字回归",
+      "29/29，含预期失败对照。阶段 1 拦 D1、D2，阶段 2 验运动，阶段 3 验换序与阻挡，阶段 4 仅 C2 的 SPT 可行。",
+      "先从 +Y 入屏架，再从 +X 入带隔套主板，最后上方锁 H3、退刀，补锁其余四孔后接 J1。"
+    ],
+    [
+      "通过",
+      "厂家模型局部复核",
+      "拆原 M3 硬件，屏转 180°，插座朝左。所测屏体与支架、盖、紧固件和局部线束无体积穿透。插座至支架 1.1403 mm。",
+      "H3 工具孔 Ø9 对 Ø6.4 批杆单边 1.3。螺母厚 2 时螺钉露 0.4 mm。整段线束和扳手操作未建模。"
+    ],
+    [
+      "待实装",
+      "机壳与控制件",
+      "USB 内缩 10.432 mm。轴套顶面 Z21.1 低于盖内面 Z26，随件螺母不能按当前几何夹住盖。柱塞与按键名义间隙 0.3。",
+      "试 USB 胶壳、外置天线、线束弯折、传感器固定、轴受力、D 轴止转、按键限位、底座攻牙和上盖四角锁付。"
+    ]
+  ]
+}

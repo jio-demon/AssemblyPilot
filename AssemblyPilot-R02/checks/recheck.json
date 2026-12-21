@@ -1,0 +1,415 @@
+{
+  "revision": "R0.2",
+  "release": false,
+  "pcb": {
+    "connected": 45,
+    "nets": 12,
+    "tracks": 115,
+    "vias": 17,
+    "lengths_mm": {
+      "SCLK": 40.787,
+      "MOSI": 42.689,
+      "3V3": 121.484,
+      "KEY": 54.818,
+      "ENC_A": 46.162,
+      "ENC_B": 53.249,
+      "SDA": 48.919,
+      "SCL": 44.392,
+      "LCD_CS": 58.711,
+      "LCD_DC": 23.393,
+      "LCD_RST": 44.534,
+      "GND": 181.692
+    },
+    "via_by_net": {
+      "ENC_A": 1,
+      "ENC_B": 2,
+      "SDA": 1,
+      "SCL": 1,
+      "LCD_DC": 1,
+      "LCD_RST": 3,
+      "GND": 8
+    },
+    "pours": 2,
+    "clearance_mm": {
+      "track/track": [
+        0.33711,
+        "3V3/L1/16",
+        "LCD_DC/L1/73"
+      ],
+      "track/via": [
+        0.36388,
+        "LCD_CS/L2/66",
+        "LCD_RST/via7"
+      ],
+      "pad/track": [
+        0.275,
+        "SCLK/L1/3",
+        "U1.5"
+      ],
+      "via/via": [
+        1.77391,
+        "LCD_DC/via6",
+        "GND/via12"
+      ],
+      "pad/via": [
+        0.45405,
+        "LCD_RST/via9",
+        "J1.8"
+      ],
+      "pad/pad": [
+        0.5,
+        "C2.1",
+        "C2.2"
+      ]
+    },
+    "copper_edge_mm": 1.38,
+    "source": "bdb7ea1400daf9cdb2b512056d6566bb089067183bbea2ee78380b16eeaf3ab1",
+    "drc": true
+  },
+  "encoder": {
+    "arcs": [
+      [
+        85.4,
+        33.0,
+        0.95
+      ],
+      [
+        85.4,
+        35.0,
+        0.95
+      ],
+      [
+        98.6,
+        33.0,
+        0.95
+      ],
+      [
+        98.6,
+        35.0,
+        0.95
+      ]
+    ],
+    "pitch_mm": 13.2,
+    "target_pitch_mm": 13.2,
+    "delta_per_side_mm": 0.0,
+    "width_mm": 1.9,
+    "length_mm": 3.9,
+    "ratio": 2.053,
+    "nominal_1p8_by_2p6_corner_margin_mm": 0.001317
+  },
+  "cam": {
+    "sha256": "06f0c75c11a00aae211dfb5b64845ec7e1272d0b421407e3d4355501115f2cdd",
+    "slots": [
+      [
+        1.9,
+        85.4,
+        35,
+        85.4,
+        33
+      ],
+      [
+        1.9,
+        98.6,
+        35,
+        98.6,
+        33
+      ]
+    ],
+    "round_pads": 45,
+    "vias_repeated": 17,
+    "npth": 5,
+    "gerber_regions": {
+      "TopLayer.GTL": [
+        {
+          "area_mm2": 5082.7998,
+          "via_centers_mm": [
+            [
+              76.75,
+              34.0
+            ],
+            [
+              49.0,
+              50.0
+            ],
+            [
+              55.5,
+              53.0
+            ],
+            [
+              70.0,
+              55.5
+            ],
+            [
+              80.0,
+              53.0
+            ],
+            [
+              87.0,
+              52.0
+            ],
+            [
+              88.0,
+              59.0
+            ]
+          ]
+        },
+        {
+          "area_mm2": 20.4263,
+          "via_centers_mm": [
+            [
+              66.5,
+              50.5
+            ]
+          ]
+        }
+      ],
+      "BottomLayer.GBL": [
+        {
+          "area_mm2": 5221.2983,
+          "via_centers_mm": [
+            [
+              76.75,
+              34.0
+            ],
+            [
+              49.0,
+              50.0
+            ],
+            [
+              55.5,
+              53.0
+            ],
+            [
+              66.5,
+              50.5
+            ],
+            [
+              70.0,
+              55.5
+            ],
+            [
+              80.0,
+              53.0
+            ],
+            [
+              87.0,
+              52.0
+            ],
+            [
+              88.0,
+              59.0
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "models": {
+    "vendor_hash": {
+      "lcd.stp": "74b8f0886dcf630470dc995664fc16df91dd0f4fc0023dfb9963d9b82c2de55e",
+      "xiao.step": "870ad45c7af5d92324cec4c6ae65fbf86e3b049d5a97ab9ffd9039ebd73455dd"
+    },
+    "lcd": [
+      {
+        "name": "BOARD1_8INCH_LCD_MODULE",
+        "xyz_mm": [
+          [
+            11.7403,
+            15.9903,
+            20.4
+          ],
+          [
+            68.2597,
+            50.0097,
+            22.0
+          ]
+        ],
+        "tray_mm3": 0.0,
+        "cover_mm3": 0.0,
+        "hardware_mm3": 0.0,
+        "lead_mm3": 0.0
+      },
+      {
+        "name": "R31_8INCH_LCD_MODULE_ASM",
+        "xyz_mm": [
+          [
+            39.6903,
+            37.4529,
+            19.94
+          ],
+          [
+            41.3368,
+            38.3029,
+            20.399
+          ]
+        ],
+        "tray_mm3": 0.0,
+        "cover_mm3": 0.0,
+        "hardware_mm3": 0.0,
+        "lead_mm3": 0.0
+      },
+      {
+        "name": "R21_8INCH_LCD_MODULE_ASM",
+        "xyz_mm": [
+          [
+            39.6902,
+            29.8331,
+            19.94
+          ],
+          [
+            41.3367,
+            30.6831,
+            20.399
+          ]
+        ],
+        "tray_mm3": 0.0,
+        "cover_mm3": 0.0,
+        "hardware_mm3": 0.0,
+        "lead_mm3": 0.0
+      },
+      {
+        "name": "R11_8INCH_LCD_MODULE_ASM",
+        "xyz_mm": [
+          [
+            39.6903,
+            35.6749,
+            19.94
+          ],
+          [
+            41.3368,
+            36.5249,
+            20.399
+          ]
+        ],
+        "tray_mm3": 0.0,
+        "cover_mm3": 0.0,
+        "hardware_mm3": 0.0,
+        "lead_mm3": 0.0
+      },
+      {
+        "name": "Q11_8INCH_LCD_MODULE_ASM",
+        "xyz_mm": [
+          [
+            38.0116,
+            31.668,
+            19.85
+          ],
+          [
+            41.593,
+            34.568,
+            20.4
+          ]
+        ],
+        "tray_mm3": 0.0,
+        "cover_mm3": 0.0,
+        "hardware_mm3": 0.0,
+        "lead_mm3": 0.0
+      },
+      {
+        "name": "C11_8INCH_LCD_MODULE_ASM",
+        "xyz_mm": [
+          [
+            39.6903,
+            28.0549,
+            19.94
+          ],
+          [
+            41.3368,
+            28.9049,
+            20.399
+          ]
+        ],
+        "tray_mm3": 0.0,
+        "cover_mm3": 0.0,
+        "hardware_mm3": 0.0,
+        "lead_mm3": 0.0
+      },
+      {
+        "name": "1_8INCH-128X160-TFT",
+        "xyz_mm": [
+          [
+            17.0747,
+            16.0006,
+            22.0
+          ],
+          [
+            62.9109,
+            50.0091,
+            24.8
+          ]
+        ],
+        "tray_mm3": 0.0,
+        "cover_mm3": 0.0,
+        "hardware_mm3": 0.0,
+        "lead_mm3": 0.0
+      },
+      {
+        "name": "HP2_0-8PIN-SMT",
+        "xyz_mm": [
+          [
+            16.9422,
+            23.0403,
+            14.8
+          ],
+          [
+            25.4475,
+            42.9425,
+            20.4
+          ]
+        ],
+        "tray_mm3": 0.0,
+        "cover_mm3": 0.0,
+        "hardware_mm3": 0.0,
+        "lead_mm3": 0.0
+      }
+    ],
+    "angle_deg": 180,
+    "removed": {
+      "HEX_STUDS-M3XH6": 4,
+      "PM3X5-SCREW": 4
+    },
+    "lcd_holes_mm": [
+      [
+        14.25,
+        18.5,
+        3.0
+      ],
+      [
+        14.25,
+        47.5,
+        3.0
+      ],
+      [
+        65.75,
+        18.5,
+        3.0
+      ],
+      [
+        65.75,
+        47.5,
+        3.0
+      ]
+    ],
+    "socket_tray_distance_mm": 1.1403,
+    "xiao_mm": [
+      [
+        73.11,
+        45.086,
+        10.1
+      ],
+      [
+        90.89,
+        67.568,
+        14.56
+      ]
+    ],
+    "xiao_cover_mm3": 0.0,
+    "usb_recess_mm": 10.432,
+    "local_hash": {
+      "06_carrier_C2.step": "c7f73b1abf477694f333d1d1637fb3b3a47f37ce86ef285d5ef6b3da2f41ee7c",
+      "07_cover.step": "5349854272eb5e94e0db2d99309acb2f89fc8302f533bee12c9d23e8be32e349",
+      "05_display_proxy.step": "9d4b7364b65bae6e96845e062367914285eba66708b7b6a0fbeabb245b79e452",
+      "PanelR02_C2.step": "32de3449e6817ea4cdc93dd945b5d7aecaf385582879b1c41eb6e58722fcf856"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "native_size": [
+    109.97481991363995,
+    65.97473202946395,
+    1.600050800102
+  ],
+  "datum": "PCB x,y; translate Z +6 mm in chassis",
+  "drill_x_y_d": {
+    "H1": [
+      5.00001,
+      5.00001,
+      2.900006
+    ],
+    "H2": [
+      105.00021,
+      5.00001,
+      2.900006
+    ],
+    "H3": [
+      5.00001,
+      33.000066,
+      2.900006
+    ],
+    "H4": [
+      5.00001,
+      61.000122,
+      2.900006
+    ],
+    "H5": [
+      105.00021,
+      61.000122,
+      2.900006
+    ]
+  },
+  "step_solids": 1,
+  "matches_SCH_and_PCB": 58,
+  "unused": [
+    "U1.10",
+    "U1.14",
+    "J1.9"
+  ],
+  "nets": 13,
+  "pcbDRC": true,
+  "schDRC": [],
+  "sha256": {
+    "PanelR03\\PanelR03.eprj3": "a9029032ebf6beef17a02034e3e09626651d8d2b716d0dc40a240f2bf7561b4e",
+    "PanelR03\\pcb\\Panel.epcb2": "23180cbfa2ac29d8f9912e382426e86c5f7ae1692acbf32b3192571afa67785e",
+    "PanelR03\\sch\\Panel\\P1.esch2": "665377e7a61be88a2709ffc17f7732440c0790b757f64a40fff431d4ed9d0a9b",
+    "PanelR03\\sch\\Panel\\Panel.ecfg": "13cf8bd7e76694880b143955a97c57bb2cbd006df74d1808cc1925dde40ee9d5"
+  },
+  "slot_arc_centers_and_radius": [
+    [
+      85.4,
+      32.8,
+      1.1
+    ],
+    [
+      85.4,
+      35.2,
+      1.1
+    ],
+    [
+      98.6,
+      32.8,
+      1.1
+    ],
+    [
+      98.6,
+      35.2,
+      1.1
+    ]
+  ]
+}

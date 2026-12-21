@@ -1,0 +1,40 @@
+{
+  "origin": "Independent design reference; not an AssemblyPilot output",
+  "actions": {
+    "P": "主板就位",
+    "S": "屏幕支架滑入",
+    "T": "锁紧 H3"
+  },
+  "permutations": [
+    "PTS",
+    "PST",
+    "SPT"
+  ],
+  "prerequisite": "P before T",
+  "excluded": {
+    "TPS": "T before P",
+    "TSP": "T before P",
+    "STP": "T before P"
+  },
+  "expected": {
+    "A": [
+      "PTS",
+      "PST",
+      "SPT"
+    ],
+    "B": [
+      "PTS"
+    ],
+    "C": [],
+    "C2": [
+      "SPT"
+    ],
+    "D1": "待复核 J1",
+    "D2": "待复核 H5"
+  },
+  "reasons": {
+    "B": "T before S",
+    "C": "S before P; P before T; T before S",
+    "C2": "S before P; P before T"
+  }
+}

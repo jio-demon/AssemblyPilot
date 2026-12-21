@@ -1,0 +1,173 @@
+{
+  "case": "C",
+  "revision": "R0.1",
+  "status": "reference_only_not_released",
+  "unit": "mm",
+  "project": "../PanelR01/PanelR01.eprj3",
+  "files": {
+    "base": "../STEP/01_base.step",
+    "pcba": "../STEP/02_pcba_proxy.step",
+    "sleeves": "../STEP/03_sleeves.step",
+    "bolts": "../STEP/04_fasteners.step",
+    "tft": "../STEP/05_display_proxy.step",
+    "carrier": "../STEP/06_carrier_C.step",
+    "cover": "../STEP/07_cover.step",
+    "controls": "../STEP/08_controls.step",
+    "tool": "../STEP/09_H3_probe.step"
+  },
+  "datum": "PCB nominal lower-left XY, floor top Z=0. STEP proxy coordinates already registered.",
+  "targets": {
+    "H1": [
+      5,
+      5,
+      7.6
+    ],
+    "H2": [
+      105,
+      5,
+      7.6
+    ],
+    "H4": [
+      5,
+      61,
+      7.6
+    ]
+  },
+  "check": {
+    "id": "H5",
+    "xyz": [
+      105,
+      61,
+      7.6
+    ],
+    "fixture_threshold_mm": 0.1
+  },
+  "required": [
+    "U1",
+    "J1",
+    "J2",
+    "ENC1",
+    "SW1",
+    "R1",
+    "R2",
+    "R3",
+    "C1",
+    "C2"
+  ],
+  "models": {
+    "U1": {
+      "source": "simplified_envelope",
+      "height_mm": 9
+    },
+    "J1": {
+      "source": "simplified_envelope",
+      "height_mm": 10
+    },
+    "J2": {
+      "source": "simplified_envelope",
+      "height_mm": 9
+    },
+    "ENC1": {
+      "source": "simplified_envelope",
+      "height_mm": 26.5
+    },
+    "SW1": {
+      "source": "simplified_envelope",
+      "height_mm": 5
+    },
+    "R1": {
+      "source": "simplified_envelope",
+      "height_mm": 3
+    },
+    "R2": {
+      "source": "simplified_envelope",
+      "height_mm": 3
+    },
+    "R3": {
+      "source": "simplified_envelope",
+      "height_mm": 3
+    },
+    "C1": {
+      "source": "simplified_envelope",
+      "height_mm": 6
+    },
+    "C2": {
+      "source": "simplified_envelope",
+      "height_mm": 8
+    }
+  },
+  "mounting": {
+    "bore_d": 2.9,
+    "axes": {
+      "H1": [
+        5,
+        5
+      ],
+      "H2": [
+        105,
+        5
+      ],
+      "H3": [
+        5,
+        33
+      ],
+      "H4": [
+        5,
+        61
+      ],
+      "H5": [
+        105,
+        61
+      ]
+    },
+    "tool_d": 6.4,
+    "reach": 45,
+    "holder_d": 16,
+    "source": "nominal; measurement pending"
+  },
+  "actions": {
+    "P": {
+      "group": [
+        "pcba",
+        "sleeves"
+      ],
+      "from_offset": [
+        130,
+        0,
+        0
+      ]
+    },
+    "S": {
+      "group": [
+        "carrier",
+        "tft"
+      ],
+      "from_offset": [
+        0,
+        90,
+        0
+      ]
+    },
+    "T": {
+      "requires": [
+        "P"
+      ],
+      "operation": "H3 screw and tool in -Z; tool retract +Z",
+      "xy": [
+        5,
+        33
+      ]
+    }
+  },
+  "scope": "P/S/T assumed rigid. Other screws after P/S/T, then cover and knob. Harness and antenna verified separately. D cases replace inputs on A, never overwrite production files.",
+  "requested": [
+    "P",
+    "T",
+    "S"
+  ],
+  "expected": {
+    "result": "infeasible_within_declared_scope",
+    "legal_example": null,
+    "restore_to": null
+  }
+}

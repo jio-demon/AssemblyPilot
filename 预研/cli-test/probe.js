@@ -1,0 +1,12 @@
+if(!eda.sys_Environment.isHalfOfflineMode())throw Error('expected local mode');
+const label="CliProbe"+Date.now();
+const uuid=await eda.dmt_Project.createProject(label,label,undefined,undefined,'CLI connectivity test',undefined,'eprj3');
+if(!uuid)throw Error('create failed');
+await eda.dmt_Project.openProject(uuid);
+await eda.dmt_Project.waitForReady();
+const sch=await eda.dmt_Schematic.createSchematic();
+const page=await eda.dmt_Schematic.createSchematicPage(sch);
+const pcb=await eda.dmt_Pcb.createPcb();
+const board=await eda.dmt_Board.createBoard(sch,pcb);
+await eda.dmt_Project.waitForReady();
+return {label,uuid,sch,page,pcb,board,info:await eda.dmt_Board.getAllBoardsInfo()};

@@ -1,0 +1,9 @@
+{
+  "isError": false,
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"ok\": true,\n  \"path\": \"invoke\",\n  \"data\": [\n    [\n      \"5897906b0a5bcf90\",\n      2000,\n      2000,\n      2600,\n      2000,\n      10\n    ]\n  ]\n}"
+    }
+  ]
+}

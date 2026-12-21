@@ -1,0 +1,29 @@
+bun test v1.4.5 (a7733435c)
+
+tests\continuous-sweep.test.ts:
+(pass) continuous sweeps catch a thin obstacle between clear endpoints [32.99ms]
+
+tests\concave-clearance.test.ts:
+(pass) sweeps preserve bores in both moving and stationary solids and allow face contact [7.62ms]
+
+tests\initial-overlap.test.ts:
+(pass) existing overlaps may separate while deeper movement reports new occupied volume [4.80ms]
+
+tests\grouped-movements.test.ts:
+(pass) grouped targets move once and later checks use their displaced positions [3.42ms]
+
+tests\pruned-sweep.test.ts:
+(pass) pruning agrees with unpruned sweeps for rotated, hollow and disconnected meshes [2428.58ms]
+(pass) a tiny obstacle fully contained between clear endpoints is still detected [7.19ms]
+(pass) fully contained initial overlap is excluded without excluding new occupied space [5.22ms]
+
+tests\invalid-input-and-disposal.test.ts:
+(pass) invalid geometry and abandoned or exhausted solvers cannot claim a successful check [2.50ms]
+
+tests\step-and-replay.test.ts:
+(pass) stepping exposes progress and serializable constructor input replays without mutating the caller [4.76ms]
+
+ 9 pass
+ 0 fail
+ 2303 expect() calls
+Ran 9 tests across 7 files. [2.75s]

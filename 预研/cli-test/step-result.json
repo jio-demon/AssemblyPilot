@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "value": {
+    "count": 1,
+    "name": "CliProbe",
+    "bytes": 20483,
+    "header": true,
+    "footer": true,
+    "solid": true
+  },
+  "logs": [],
+  "durationMs": 1080
+}

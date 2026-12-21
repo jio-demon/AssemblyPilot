@@ -1,0 +1,21 @@
+{
+  "name": "assemblypilot-desktop",
+  "private": true,
+  "version": "0.3.0",
+  "scripts": {
+    "build": "esbuild ui/main.tsx --bundle --minify --legal-comments=external --target=chrome120 --outfile=dist/ui/app.js"
+  },
+  "dependencies": {
+    "lucide-react": "0.468.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@types/three": "0.180.0",
+    "typescript": "5.9.3"
+  }
+}

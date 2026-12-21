@@ -1,0 +1,11 @@
+3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)] 8.0.1.1 0.7.0.11
+STEP reader IFSelect_ReturnStatus.IFSelect_RetDone 1
+valid: True
+solids: 1 bbox (45.732791465583, 45.732791465583, 0.0, 71.107442214884, 58.407416814834, 1.600050800102) dimensions [25.37465075 12.67462535  1.6000508 ]
+0.2 mm reference gap True 0.19999999999999996
+fcl default center y= 0.0 expected True got True contact 0.4756 ret 0.4756
+fcl default center y= 6.0 expected False got False contact 1.0 ret 1.0
+fcl default center y= 4.9 expected True got True contact 0.4756 ret 0.4756
+fcl naive center y= 0.0 expected True got False contact 1.0 ret 1.0
+fcl naive center y= 6.0 expected False got False contact 1.0 ret 1.0
+fcl naive center y= 4.9 expected True got False contact 1.0 ret 1.0

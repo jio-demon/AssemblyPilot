@@ -1,0 +1,21 @@
+{
+  "components": [
+    "U1",
+    "J1",
+    "J2",
+    "ENC1",
+    "SW1",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "C1",
+    "C2"
+  ],
+  "trackCount": 115,
+  "viaCount": 17,
+  "pours": 2,
+  "poured": 2,
+  "pass": true,
+  "details": []
+}

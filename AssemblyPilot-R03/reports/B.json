@@ -1,0 +1,1376 @@
+{
+  "case": "B",
+  "issues": [],
+  "release": false,
+  "stage": 4,
+  "status": "reorder",
+  "revision": "R0.3",
+  "case_sha": "d4e14e0f5916e3e4b387f430baec4d0d4f353a8baee605b1f24424bff3da41c1",
+  "board": {
+    "uuid": "5e89632db53a7f39",
+    "name": "Panel",
+    "source": {
+      "PanelR03.eprj3": "a9029032ebf6beef17a02034e3e09626651d8d2b716d0dc40a240f2bf7561b4e",
+      "pcb/Panel.epcb2": "23180cbfa2ac29d8f9912e382426e86c5f7ae1692acbf32b3192571afa67785e",
+      "sch/Panel/P1.esch2": "665377e7a61be88a2709ffc17f7732440c0790b757f64a40fff431d4ed9d0a9b",
+      "sch/Panel/Panel.ecfg": "13cf8bd7e76694880b143955a97c57bb2cbd006df74d1808cc1925dde40ee9d5"
+    },
+    "components": {
+      "U1": {
+        "xy": [
+          82.000000084,
+          56.50000003
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "1cf5abf2cdeefbe4"
+      },
+      "J1": {
+        "xy": [
+          65.50000006399999,
+          33.00000004
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "05bc23cf30ae9cf4"
+      },
+      "J2": {
+        "xy": [
+          35.999999882,
+          5.499999922
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "f77f754f1cbc67d2"
+      },
+      "ENC1": {
+        "xy": [
+          91.99999989599999,
+          34.000000072
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "4fa6af5472e2b9b6"
+      },
+      "SW1": {
+        "xy": [
+          91.99999989599999,
+          12.999999908
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "6f99d75939b48e37"
+      },
+      "R1": {
+        "xy": [
+          75.99999989199999,
+          38.999999978
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "51085e5045635919"
+      },
+      "R2": {
+        "xy": [
+          75.99999989199999,
+          35.000000103999994
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "00a147b64b1cc681"
+      },
+      "R3": {
+        "xy": [
+          75.99999989199999,
+          30.999999975999998
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "046cc828a5983f71"
+      },
+      "R4": {
+        "xy": [
+          64.00000001599999,
+          59.999999888000005
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "6bccaa583ccf5588"
+      },
+      "R5": {
+        "xy": [
+          50.000000076,
+          5.999999938
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "c28cc75338c38a32"
+      },
+      "R6": {
+        "xy": [
+          50.000000076,
+          10.000000065999998
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "90e22ea10880ab64"
+      },
+      "R7": {
+        "xy": [
+          54.999999982,
+          39.35000004
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "edb7701ba9e79a3c"
+      },
+      "R8": {
+        "xy": [
+          74.000000082,
+          21.999999942
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "ed765c1fec316376"
+      },
+      "R9": {
+        "xy": [
+          74.000000082,
+          26.00000007
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "b97cd412f55d6605"
+      },
+      "C1": {
+        "xy": [
+          65.000000048,
+          48.000000012
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "9355cd3f4653c7c5"
+      },
+      "C2": {
+        "xy": [
+          67.99999989,
+          53.999999949999996
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "9a5e321c6734666e"
+      },
+      "C3": {
+        "xy": [
+          28.999999911999996,
+          10.000000065999998
+        ],
+        "layer": 1,
+        "angle": 0,
+        "id": "2b47505627100223"
+      }
+    },
+    "holes": [
+      {
+        "id": "1fb6481e872cbf89",
+        "xy": [
+          4.999999906,
+          4.999999906
+        ],
+        "diameter": 2.900000042
+      },
+      {
+        "id": "8471d513dbadc405",
+        "xy": [
+          105.00000005799998,
+          4.999999906
+        ],
+        "diameter": 2.900000042
+      },
+      {
+        "id": "94ea95eec9edddf5",
+        "xy": [
+          4.999999906,
+          33.00000004
+        ],
+        "diameter": 2.900000042
+      },
+      {
+        "id": "8e268df44ab764fa",
+        "xy": [
+          4.999999906,
+          60.99999991999999
+        ],
+        "diameter": 2.900000042
+      },
+      {
+        "id": "4315335a5f7aeb52",
+        "xy": [
+          105.00000005799998,
+          60.99999991999999
+        ],
+        "diameter": 2.900000042
+      }
+    ],
+    "layers_mm": {
+      "3": 0.0,
+      "7": 0.0,
+      "5": 0.0100076,
+      "1": 0.0350266,
+      "361": 1.5100045999999998,
+      "2": 0.035001199999999996,
+      "6": 0.0100076,
+      "8": 0.0,
+      "4": 0.0
+    },
+    "thickness": 1.6000476,
+    "outline": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        109.999999964,
+        0.0
+      ],
+      [
+        109.999999964,
+        66.00000008
+      ],
+      [
+        0.0,
+        66.00000008
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "size": [
+      109.999999964,
+      66.00000008
+    ]
+  },
+  "nets": [
+    "GND",
+    "SCLK",
+    "MOSI",
+    "3V3",
+    "LCD_BL",
+    "KEY",
+    "ENC_A",
+    "ENC_B",
+    "SDA",
+    "SCL",
+    "LCD_CS",
+    "LCD_DC",
+    "LCD_RST"
+  ],
+  "sha256": {
+    "base": "063f1d5481e26d65beab5e5afce2345dda6fec58e1e7384509f82336cc6aa51e",
+    "pcba": "e758232b18ed59c0d8913b9afc9b80271727ee459e504bc338c4ee1416d95231",
+    "sleeves": "4f81955a6304fe9a9968d3300d0ece0de8ba8e8f8470a7b8d227f62fa9000d30",
+    "bolts": "b3f4d7333bdb730068d3ea293368b0d718fc0be3c42f38f83645e37236ec89c7",
+    "tft": "b055e309d0a7abdc852dbbd7361b914879f47770e0a09f77b30adf56ba5ca852",
+    "carrier": "b84ed894b015943cd8c87dd211c733c478fb31f56ab7376554feec874cf1379e",
+    "cover": "bfa04d7e0aac4dbf90a4129b4b96add629f54e885bd475909f6957a528d86b79",
+    "controls": "7b2da811427cb37e262ce8d870d7f51a483bf3b86f9c4d1dd494d2fe485fd0fe",
+    "tool": "3b7e85bec6bd7901e1962ff0a18c833c16c8010b821609eaf7fd6c81a88627ce",
+    "native": "c389b77e4dea5d862718507ab16e91f1c49b4e8009dd5f78b8978d207e24c074"
+  },
+  "native_size_mm": [
+    109.97481991363995,
+    65.97473202946395,
+    1.600050800102
+  ],
+  "models": {
+    "U1": {
+      "xy": [
+        82.000000084,
+        56.50000003
+      ],
+      "height_mm": 9,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          73.1,
+          46.0,
+          7.6
+        ],
+        [
+          90.9,
+          68.6,
+          14.7
+        ]
+      ]
+    },
+    "J1": {
+      "xy": [
+        65.50000006399999,
+        33.00000004
+      ],
+      "height_mm": 8.5,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          64.175,
+          19.95,
+          7.6
+        ],
+        [
+          66.825,
+          46.05,
+          16.1
+        ]
+      ]
+    },
+    "J2": {
+      "xy": [
+        35.999999882,
+        5.499999922
+      ],
+      "height_mm": 16,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          29.95,
+          2.35,
+          7.6
+        ],
+        [
+          42.05,
+          6.85,
+          23.6
+        ]
+      ]
+    },
+    "ENC1": {
+      "xy": [
+        91.99999989599999,
+        34.000000072
+      ],
+      "height_mm": 26.5,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          84.7,
+          26.0,
+          7.6
+        ],
+        [
+          99.3,
+          42.0,
+          34.1
+        ]
+      ]
+    },
+    "SW1": {
+      "xy": [
+        91.99999989599999,
+        12.999999908
+      ],
+      "height_mm": 5,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          89.0,
+          10.0,
+          7.6
+        ],
+        [
+          95.0,
+          16.0,
+          12.6
+        ]
+      ]
+    },
+    "R1": {
+      "xy": [
+        75.99999989199999,
+        38.999999978
+      ],
+      "height_mm": 3,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          71.29,
+          37.7,
+          7.6
+        ],
+        [
+          80.71000000000001,
+          40.300000000000004,
+          10.6
+        ]
+      ]
+    },
+    "R2": {
+      "xy": [
+        75.99999989199999,
+        35.000000103999994
+      ],
+      "height_mm": 3,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          71.29,
+          33.7,
+          7.6
+        ],
+        [
+          80.71000000000001,
+          36.300000000000004,
+          10.6
+        ]
+      ]
+    },
+    "R3": {
+      "xy": [
+        75.99999989199999,
+        30.999999975999998
+      ],
+      "height_mm": 3,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          70.02,
+          29.7,
+          7.6
+        ],
+        [
+          81.98,
+          32.3,
+          10.6
+        ]
+      ]
+    },
+    "R4": {
+      "xy": [
+        64.00000001599999,
+        59.999999888000005
+      ],
+      "height_mm": 3,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          59.29,
+          58.7,
+          7.6
+        ],
+        [
+          68.71,
+          61.300000000000004,
+          10.6
+        ]
+      ]
+    },
+    "R5": {
+      "xy": [
+        50.000000076,
+        5.999999938
+      ],
+      "height_mm": 3,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          44.019999999999996,
+          4.7,
+          7.6
+        ],
+        [
+          55.980000000000004,
+          7.300000000000001,
+          10.6
+        ]
+      ]
+    },
+    "R6": {
+      "xy": [
+        50.000000076,
+        10.000000065999998
+      ],
+      "height_mm": 3,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          44.019999999999996,
+          8.7,
+          7.6
+        ],
+        [
+          55.980000000000004,
+          11.3,
+          10.6
+        ]
+      ]
+    },
+    "R7": {
+      "xy": [
+        54.999999982,
+        39.35000004
+      ],
+      "height_mm": 3,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          50.29,
+          38.050000000000004,
+          7.6
+        ],
+        [
+          59.71,
+          40.650000000000006,
+          10.6
+        ]
+      ]
+    },
+    "R8": {
+      "xy": [
+        74.000000082,
+        21.999999942
+      ],
+      "height_mm": 3,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          68.02,
+          20.7,
+          7.6
+        ],
+        [
+          79.98,
+          23.3,
+          10.6
+        ]
+      ]
+    },
+    "R9": {
+      "xy": [
+        74.000000082,
+        26.00000007
+      ],
+      "height_mm": 3,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          69.29,
+          24.7,
+          7.6
+        ],
+        [
+          78.71000000000001,
+          27.3,
+          10.6
+        ]
+      ]
+    },
+    "C1": {
+      "xy": [
+        65.000000048,
+        48.000000012
+      ],
+      "height_mm": 6,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          62.5,
+          46.75,
+          7.6
+        ],
+        [
+          67.5,
+          49.25,
+          13.6
+        ]
+      ]
+    },
+    "C2": {
+      "xy": [
+        67.99999989,
+        53.999999949999996
+      ],
+      "height_mm": 8,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          65.5,
+          51.5,
+          7.6
+        ],
+        [
+          70.5,
+          56.5,
+          15.6
+        ]
+      ]
+    },
+    "C3": {
+      "xy": [
+        28.999999911999996,
+        10.000000065999998
+      ],
+      "height_mm": 6,
+      "source": "simplified_envelope",
+      "step_bounds": [
+        [
+          26.5,
+          8.75,
+          7.6
+        ],
+        [
+          31.5,
+          11.25,
+          13.6
+        ]
+      ]
+    }
+  },
+  "holes": {
+    "H1": {
+      "pad": "1fb6481e872cbf89",
+      "eda_xy": [
+        4.999999906,
+        4.999999906
+      ],
+      "step_xyz": [
+        5.00000990602,
+        5.00000990602,
+        1.600050800102
+      ],
+      "diameter": 2.900005842012
+    },
+    "H2": {
+      "pad": "8471d513dbadc405",
+      "eda_xy": [
+        105.00000005799998,
+        4.999999906
+      ],
+      "step_xyz": [
+        105.00021005842,
+        5.00000990602,
+        1.600050800102
+      ],
+      "diameter": 2.900005842012
+    },
+    "H3": {
+      "pad": "94ea95eec9edddf5",
+      "eda_xy": [
+        4.999999906,
+        33.00000004
+      ],
+      "step_xyz": [
+        5.00000990602,
+        33.000066040132,
+        1.600050800102
+      ],
+      "diameter": 2.900005842012
+    },
+    "H4": {
+      "pad": "8e268df44ab764fa",
+      "eda_xy": [
+        4.999999906,
+        60.99999991999999
+      ],
+      "step_xyz": [
+        5.00000990602,
+        61.000121920244,
+        1.600050800102
+      ],
+      "diameter": 2.900005842012
+    },
+    "H5": {
+      "pad": "4315335a5f7aeb52",
+      "eda_xy": [
+        105.00000005799998,
+        60.99999991999999
+      ],
+      "step_xyz": [
+        105.00021005842,
+        61.000121920244,
+        1.600050800102
+      ],
+      "diameter": 2.900005842012
+    }
+  },
+  "registration": {
+    "rotation": [
+      [
+        1.0,
+        2.707057642557413e-10,
+        0.0
+      ],
+      [
+        -2.7070576282541413e-10,
+        1.0000000000000002,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_mm": [
+      -7.66298933783105e-05,
+      -4.7233717591410596e-05,
+      5.999949199897999
+    ],
+    "normal": [
+      0,
+      0,
+      1
+    ],
+    "references": [
+      "H1",
+      "H2",
+      "H4"
+    ],
+    "independent": "H5",
+    "residuals_mm": {
+      "H1": 7.645490639855323e-05,
+      "H2": 0.00013856050212625721,
+      "H4": 0.00010013863873209596,
+      "H5": 0.0001529098128066468
+    },
+    "tolerance_mm": 0.1
+  },
+  "mounts": {
+    "H1": {
+      "xy": [
+        5,
+        5
+      ],
+      "pilot_d": 2.1,
+      "sleeve_d": 2.9,
+      "head_d": 4.8,
+      "shaft_d": 2.5,
+      "radial_mm": 0.19998891177816702,
+      "engagement_mm": 2.4
+    },
+    "H2": {
+      "xy": [
+        105,
+        5
+      ],
+      "pilot_d": 2.1,
+      "sleeve_d": 2.9,
+      "head_d": 4.8,
+      "shaft_d": 2.5,
+      "radial_mm": 0.19979262913967344,
+      "engagement_mm": 2.4
+    },
+    "H3": {
+      "xy": [
+        5,
+        33
+      ],
+      "pilot_d": 2.1,
+      "sleeve_d": 2.9,
+      "head_d": 4.8,
+      "shaft_d": 2.5,
+      "radial_mm": 0.19993614205522575,
+      "engagement_mm": 2.4
+    },
+    "H4": {
+      "xy": [
+        5,
+        61
+      ],
+      "pilot_d": 2.1,
+      "sleeve_d": 2.9,
+      "head_d": 4.8,
+      "shaft_d": 2.5,
+      "radial_mm": 0.19988059899191882,
+      "engagement_mm": 2.4
+    },
+    "H5": {
+      "xy": [
+        105,
+        61
+      ],
+      "pilot_d": 2.1,
+      "sleeve_d": 2.9,
+      "head_d": 4.8,
+      "shaft_d": 2.5,
+      "radial_mm": 0.19976004431772484,
+      "engagement_mm": 2.4
+    }
+  },
+  "tool": {
+    "bore_d": 2.9,
+    "axes": {
+      "H1": [
+        5,
+        5
+      ],
+      "H2": [
+        105,
+        5
+      ],
+      "H3": [
+        5,
+        33
+      ],
+      "H4": [
+        5,
+        61
+      ],
+      "H5": [
+        105,
+        61
+      ]
+    },
+    "tool_d": 6.4,
+    "reach": 45,
+    "holder_d": 16,
+    "source": "nominal; measurement pending",
+    "top_mm": 90.5
+  },
+  "requested": "PST",
+  "offsets_mm": {
+    "P": [
+      130,
+      0,
+      0
+    ],
+    "S": [
+      0,
+      90,
+      0
+    ],
+    "vertical": [
+      0,
+      0,
+      100
+    ]
+  },
+  "internal": [],
+  "screen_mounts": [
+    {
+      "xy_mm": [
+        13.5,
+        18
+      ],
+      "diameter": 2,
+      "used": false
+    },
+    {
+      "xy_mm": [
+        13.5,
+        48
+      ],
+      "diameter": 2,
+      "used": false
+    },
+    {
+      "xy_mm": [
+        64.5,
+        18
+      ],
+      "diameter": 2,
+      "used": false
+    },
+    {
+      "xy_mm": [
+        64.5,
+        48
+      ],
+      "diameter": 2,
+      "used": false
+    }
+  ],
+  "encoder": {
+    "nut_install": "vertical",
+    "socket_OD_mm": 16,
+    "socket_radial_clearance_mm": 1,
+    "approach_depth_mm": 2.2,
+    "profile": "annular clearance only"
+  },
+  "trials": {
+    "PTS": {
+      "state": "clear",
+      "steps": [
+        {
+          "action": "P",
+          "offset_mm": [
+            130,
+            0,
+            0
+          ],
+          "state": "clear",
+          "pairs": 23,
+          "hits": []
+        },
+        {
+          "action": "H3 螺钉",
+          "offset_mm": [
+            0,
+            0,
+            100
+          ],
+          "state": "clear",
+          "pairs": 24,
+          "hits": []
+        },
+        {
+          "action": "H3 工具进退",
+          "offset_mm": [
+            0,
+            0,
+            100
+          ],
+          "state": "clear",
+          "pairs": 48,
+          "hits": []
+        },
+        {
+          "action": "S",
+          "offset_mm": [
+            0,
+            90,
+            0
+          ],
+          "state": "clear",
+          "pairs": 25,
+          "hits": []
+        }
+      ]
+    },
+    "PST": {
+      "state": "blocked",
+      "stop": "T",
+      "steps": [
+        {
+          "action": "P",
+          "offset_mm": [
+            130,
+            0,
+            0
+          ],
+          "state": "clear",
+          "pairs": 23,
+          "hits": []
+        },
+        {
+          "action": "S",
+          "offset_mm": [
+            0,
+            90,
+            0
+          ],
+          "state": "clear",
+          "pairs": 24,
+          "hits": []
+        },
+        {
+          "action": "H3 螺钉",
+          "offset_mm": [
+            0,
+            0,
+            100
+          ],
+          "state": "blocked",
+          "pairs": 25,
+          "hits": [
+            {
+              "phase": "途中",
+              "moving": "H3",
+              "obstacle": "支架",
+              "state": "blocked",
+              "area_mm2": 4.89845,
+              "bounds_xy": [
+                3.75,
+                31.75,
+                6.25,
+                34.25
+              ],
+              "z_range": [
+                16.6,
+                18.6
+              ]
+            }
+          ]
+        },
+        {
+          "action": "H3 工具进退",
+          "offset_mm": [
+            0,
+            0,
+            100
+          ],
+          "state": "blocked",
+          "pairs": 50,
+          "hits": [
+            {
+              "phase": "终点",
+              "moving": "H3 批杆",
+              "obstacle": "支架",
+              "state": "blocked",
+              "area_mm2": 32.14319,
+              "bounds_xy": [
+                1.8019934007616696,
+                29.800498389001604,
+                8.2,
+                36.1995016109984
+              ],
+              "z_range": [
+                16.6,
+                18.6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "SPT": {
+      "state": "blocked",
+      "stop": "T",
+      "steps": [
+        {
+          "action": "S",
+          "offset_mm": [
+            0,
+            90,
+            0
+          ],
+          "state": "clear",
+          "pairs": 1,
+          "hits": []
+        },
+        {
+          "action": "P",
+          "offset_mm": [
+            130,
+            0,
+            0
+          ],
+          "state": "clear",
+          "pairs": 46,
+          "hits": []
+        },
+        {
+          "action": "H3 螺钉",
+          "offset_mm": [
+            0,
+            0,
+            100
+          ],
+          "state": "blocked",
+          "pairs": 25,
+          "hits": [
+            {
+              "phase": "途中",
+              "moving": "H3",
+              "obstacle": "支架",
+              "state": "blocked",
+              "area_mm2": 4.89845,
+              "bounds_xy": [
+                3.75,
+                31.75,
+                6.25,
+                34.25
+              ],
+              "z_range": [
+                16.6,
+                18.6
+              ]
+            }
+          ]
+        },
+        {
+          "action": "H3 工具进退",
+          "offset_mm": [
+            0,
+            0,
+            100
+          ],
+          "state": "blocked",
+          "pairs": 50,
+          "hits": [
+            {
+              "phase": "终点",
+              "moving": "H3 批杆",
+              "obstacle": "支架",
+              "state": "blocked",
+              "area_mm2": 32.14319,
+              "bounds_xy": [
+                1.8019934007616696,
+                29.800498389001604,
+                8.2,
+                36.1995016109984
+              ],
+              "z_range": [
+                16.6,
+                18.6
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "excluded": [
+    "TPS",
+    "TSP",
+    "STP"
+  ],
+  "legal": [
+    "PTS"
+  ],
+  "edges": {
+    "P→T": "主板就位后才能锁紧 H3",
+    "T→S": "H3 批杆 与 支架 在终点干涉"
+  },
+  "tail": {
+    "state": "clear",
+    "steps": [
+      {
+        "action": "H1 螺钉",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 26,
+        "hits": []
+      },
+      {
+        "action": "H1 工具进退",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 52,
+        "hits": []
+      },
+      {
+        "action": "H2 螺钉",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 27,
+        "hits": []
+      },
+      {
+        "action": "H2 工具进退",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 54,
+        "hits": []
+      },
+      {
+        "action": "H4 螺钉",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 28,
+        "hits": []
+      },
+      {
+        "action": "H4 工具进退",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 56,
+        "hits": []
+      },
+      {
+        "action": "H5 螺钉",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 29,
+        "hits": []
+      },
+      {
+        "action": "H5 工具进退",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 58,
+        "hits": []
+      },
+      {
+        "action": "屏幕 CN1 垂直插入 J1",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 120,
+        "hits": []
+      },
+      {
+        "action": "合盖及预装按键",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 68,
+        "hits": []
+      },
+      {
+        "action": "M7 垫片与螺母套入",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 36,
+        "hits": []
+      },
+      {
+        "action": "M7 深套筒进退",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 37,
+        "hits": []
+      },
+      {
+        "action": "装 D 孔旋钮帽",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 37,
+        "hits": []
+      }
+    ]
+  },
+  "service": {
+    "H1": {
+      "state": "clear",
+      "hits": []
+    },
+    "H2": {
+      "state": "clear",
+      "hits": []
+    },
+    "H3": {
+      "state": "remove_S",
+      "hits": [
+        {
+          "phase": "途中",
+          "moving": "H3",
+          "obstacle": "支架",
+          "state": "blocked",
+          "area_mm2": 4.89845,
+          "bounds_xy": [
+            3.75,
+            31.75,
+            6.25,
+            34.25
+          ],
+          "z_range": [
+            16.6,
+            18.6
+          ]
+        },
+        {
+          "phase": "终点",
+          "moving": "H3 批杆",
+          "obstacle": "支架",
+          "state": "blocked",
+          "area_mm2": 32.14319,
+          "bounds_xy": [
+            1.8019934007616696,
+            29.800498389001604,
+            8.2,
+            36.1995016109984
+          ],
+          "z_range": [
+            16.6,
+            18.6
+          ]
+        }
+      ],
+      "unplug": {
+        "action": "向上拔出屏幕",
+        "offset_mm": [
+          0,
+          0,
+          100
+        ],
+        "state": "clear",
+        "pairs": 120,
+        "hits": []
+      },
+      "removal": {
+        "action": "反向抽出支架",
+        "offset_mm": [
+          0,
+          90,
+          0
+        ],
+        "state": "clear",
+        "pairs": 29,
+        "hits": []
+      },
+      "retry": [
+        {
+          "action": "H3 螺钉",
+          "offset_mm": [
+            0,
+            0,
+            100
+          ],
+          "state": "clear",
+          "pairs": 28,
+          "hits": []
+        },
+        {
+          "action": "H3 工具进退",
+          "offset_mm": [
+            0,
+            0,
+            100
+          ],
+          "state": "clear",
+          "pairs": 56,
+          "hits": []
+        }
+      ]
+    },
+    "H4": {
+      "state": "clear",
+      "hits": []
+    },
+    "H5": {
+      "state": "clear",
+      "hits": []
+    }
+  },
+  "recommended": "PTS"
+}
