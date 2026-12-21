@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="304" viewBox="0 0 1200 304" role="img" aria-labelledby="title desc">
+  <title id="title">AssemblyPilot · 装配与制造工作台</title>
+  <desc id="desc">桌面环境监测终端的分解示意图。屏幕支架、主板、底座沿 H3 工具孔对齐。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".25">
+      <stop stop-color="#101d32"/><stop offset="1" stop-color="#153563"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".9" y2="1">
+      <stop stop-color="#295b83"/><stop offset="1" stop-color="#0e273e"/>
+    </linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.2" fill="#91bfff" opacity=".24"/>
+    </pattern>
+    <g id="base">
+      <rect x="-178" y="-96" width="356" height="192" rx="17"/>
+    </g>
+    <g id="board">
+      <rect x="-144" y="-77" width="288" height="154" rx="5"/>
+    </g>
+    <g id="mount">
+      <circle r="8" fill="#ffcb74"/><circle r="4.7" fill="#142d48"/>
+    </g>
+    <g id="chip">
+      <path d="M-16 -11H16M-16 -4H16M-16 3H16M-16 10H16" stroke="#b7d7e8" stroke-width="4"/>
+      <rect x="-10" y="-16" width="20" height="32" rx="2" fill="#152b45"/>
+    </g>
+    <g id="bracket">
+      <path fill-rule="evenodd" d="M-139 -63H58V63H-139Z M-124 0a11 11 0 1 0 22 0a11 11 0 1 0-22 0"/>
+    </g>
+  </defs>
+  <rect width="1200" height="304" rx="18" fill="url(#bg)"/>
+  <path d="M558 0H1180Q1200 0 1200 20V284Q1200 304 1180 304H558Z" fill="url(#grid)"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <g transform="translate(62 60)">
+      <rect width="44" height="44" rx="12" fill="#276cff"/>
+      <path d="M8 16l14-7 14 7-14 7z M8 22l14 7 14-7 M8 28l14 7 14-7" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <text x="123" y="89" fill="#a4d3ff" font-size="17" font-weight="600" letter-spacing="3">ASSEMBLY WORKBENCH</text>
+    <text x="57" y="182" font-size="76" font-weight="700" letter-spacing="-3" fill="#f8fbff">Assembly<tspan fill="#73b5ff">Pilot</tspan></text>
+    <text x="64" y="237" font-size="24" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" fill="#d3e3fa" letter-spacing="2">装配路径验证 · 结构估算 · 制造资料核对</text>
+  </g>
+  <!-- Offset projections of the base, board and screen carrier. -->
+  <g transform="matrix(1 .28 -.76 .42 899 202)">
+    <use xlink:href="#base" y="0" transform="translate(12 16)" fill="#788fac"/>
+    <use xlink:href="#base" fill="#b2c9e3" stroke="#d7e6fb" stroke-width="2"/>
+    <rect x="-154" y="-80" width="308" height="160" rx="10" fill="#91accb" stroke="#718db1" stroke-width="2"/>
+    <path d="M-166 -74v148M166 -74V74" stroke="#7091b5" stroke-linecap="round" stroke-width="8" stroke-dasharray="1 146"/>
+    <g fill="#c9842a" stroke="#ffe1a2" stroke-width="4">
+      <circle cx="-131" cy="-64" r="8"/><circle cx="-131" cy="64" r="8"/>
+      <circle cx="131" cy="-64" r="8"/><circle cx="131" cy="64" r="8"/><circle cx="-113" r="8"/>
+    </g>
+  </g>
+  <g stroke="#a2d7ff" stroke-width="1.4" stroke-dasharray="4 4">
+    <path d="M719.36 192.2v-56M981.36 265.56v-56M1078.64 211.8v-56M816.64 138.44v-56"/>
+  </g>
+  <g transform="matrix(1 .28 -.76 .42 899 146)">
+    <use xlink:href="#board" transform="translate(6 8)" fill="#0b5a58"/>
+    <use xlink:href="#board" fill="#148777" stroke="#57d5b1" stroke-width="2"/>
+    <path d="M-131 40h33l14-14h53l23 23H55l32-32h32 M-131 46h35l14-14h48l23 23h69l32-32h29 M-121 -45h45l15 15h86l26 26h40 M-121 -51h48l15 15h87l26 26h32" stroke="#43b597" fill="none" stroke-width="2"/>
+    <use xlink:href="#mount" x="-131" y="-64"/><use xlink:href="#mount" x="131" y="-64"/>
+    <use xlink:href="#mount" x="-131" y="64"/><use xlink:href="#mount" x="131" y="64"/>
+    <use xlink:href="#mount" x="-113"/>
+    <use xlink:href="#chip" x="33" y="29"/><use xlink:href="#chip" x="-53" y="41"/>
+    <rect x="65" y="-79" width="44" height="30" rx="3" fill="#203651"/>
+    <rect x="65" y="-84" width="44" height="15" rx="3" fill="#a2bcd6"/>
+    <rect x="71" y="-82" width="32" height="6" rx="3" fill="#234362"/>
+    <path d="M-71 -55H34M-71 4H34" stroke="#1c314b" stroke-width="11"/>
+    <path d="M-71 -55H34M-71 4H34" stroke="#ffc66b" stroke-width="5" stroke-dasharray="4 6"/>
+    <rect x="78" y="-13" width="46" height="46" rx="2" fill="#7792b0"/>
+    <rect x="70" y="-24" width="46" height="46" rx="2" fill="#d4e1ed"/>
+    <circle cx="95" cy="51" r="10" fill="#182a44"/><circle cx="92" cy="47" r="6" fill="#587295"/>
+  </g>
+  <path d="M980 171v-37h25v37q-12 11-25 0" fill="#92b5d9"/>
+  <path d="M995 173v-37h10v35l-10 5" fill="#567698"/>
+  <ellipse cx="992.5" cy="134" rx="12.5" ry="6.5" fill="#e5f3ff"/>
+  <path d="M712.12 133.54v-65M909.12 188.7v-65" stroke="#a8ccff" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g transform="matrix(1 .28 -.76 .42 899 81)">
+    <use xlink:href="#bracket" transform="translate(7.2 9.5)" fill="#224f9b"/>
+    <use xlink:href="#bracket" fill="#3377da" stroke="#7ab9ff" stroke-width="2"/>
+    <rect x="-90" y="-57" width="141" height="114" rx="6" fill="#101f36"/>
+    <rect x="-96" y="-65" width="141" height="114" rx="6" fill="#1b3653" stroke="#7aa6d2" stroke-width="2"/>
+    <rect x="-88" y="-56" width="125" height="96" rx="2" fill="url(#glass)"/>
+    <path d="M-88 -56H-9L-48 40H-88Z" fill="#6bb2ef" opacity=".1"/>
+    <circle cx="-113" r="11.5" fill="none" stroke="#ffce7b" stroke-width="3"/>
+  </g>
+  <path d="M786 24V121" stroke="#ffd180" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M781 114l5 7 5-7M772 48l-28-16h-42" stroke="#ffd180" stroke-width="2" fill="none"/>
+  <text x="664" y="38" font-family="Consolas,monospace" font-weight="bold" font-size="21" fill="#ffd180">H3</text>
+</svg>

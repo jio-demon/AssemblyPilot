@@ -1,33 +1,148 @@
-# AssemblyPilot
+<p align="center">
+  <img src="docs/images/assemblypilot.svg" width="100%" alt="AssemblyPilot · 装配路径验证、结构估算与制造资料核对">
+</p>
 
-屏幕支架装好后，螺丝刀还能伸到主板安装孔吗？如果先锁主板，支架又能不能沿导轨滑入？AssemblyPilot 结合嘉立创 EDA 工程、STEP 模型和指定工序，检查零件移动路径与工具空间，搜索可行顺序并对比改版结果。
+<p align="center">
+  <strong><a href="https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.3.0">下载 Windows 版 0.3</a></strong>　·　
+  <a href="AssemblyPilot-Desktop/samples/AssemblyPilot-0.3-使用讲解.mp4">观看演示 1 分 53 秒</a>　·　
+  <a href="#快速上手">快速上手</a>　·　
+  <a href="#已实现功能">已实现功能</a>　·　
+  <a href="#开发计划">开发计划</a>
+</p>
 
-**[下载 Windows 工作台和示例工程](https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.3.0)** · [使用说明](AssemblyPilot-Desktop/README.md) · [操作视频](AssemblyPilot-Desktop/samples/AssemblyPilot-0.3-使用讲解.mp4) · [开发记录](https://github.com/jio-demon/AssemblyPilot/issues/1)
+**屏幕支架装好了，螺丝刀还能伸到主板的 H3 安装孔吗？** 如果先把主板锁好，支架又能沿导轨滑进去吗？
 
-## 第一次复验
+AssemblyPilot 是一款面向小型电子设备的 Windows 装配工作台。它结合嘉立创 EDA 工程、STEP 模型和工具尺寸，沿指定方向检查零件和工具的完整移动路径，帮你在打样前判断 **换个顺序就能装好，还是得改结构**。
 
-1. 在 Windows x64 上安装 `AssemblyPilot-0.3-Setup-x64.exe`。这是未签名的试用构建，依赖 .NET Framework 4.8 和 WebView2 Runtime。
-2. 解压 `AssemblyPilot-R03.zip`，在工作台中选择 `AssemblyPilot-R03` 目录。已克隆仓库时可直接选择同名目录。保留工程内的 `stage0`、`reports` 和 `checks`。
-3. 先选 C，定位 H3，观察支架对批杆的遮挡。再切到 C2，查看增加 Ø9 mm 工具孔后的复验结果。推荐顺序是先装空支架，再插主板、锁 H3，之后插屏。
-4. 把批杆直径从 6.4 mm 改为 10 mm 再复验，预期 C2 再次受阻。改回 6.4 mm 后可播放装配过程。
+![R0.3 工作台在三维模型中标出 H3，右侧显示 C2 方案仅有一条可行顺序](docs/images/workbench.png)
 
-当前结果限于名义尺寸、给定工具和刚体直线运动。面板暂缓投板，实物装配、供电和联调仍待验证。
+*智能家居面板 R0.3 · 左侧可隐藏零件，中间可旋转和分解模型，右侧可定位阻挡点、查看依据和建议顺序。*
+
+## 快速上手
+
+### 1. 打开示例工程
+
+| 下载 | 用法 |
+| --- | --- |
+| [Windows x64 安装包](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.3.0/AssemblyPilot-0.3-Setup-x64.exe) | 安装工作台。需要 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。当前为未签名试用版，可[核对 SHA-256](SHA256SUMS.txt)。 |
+| [R0.3 示例工程](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.3.0/AssemblyPilot-R03.zip) | 解压后保留完整目录。安装包内含离线讲解，EDA 工程和 STEP 模型随示例工程提供。已克隆仓库可直接使用 [AssemblyPilot-R03](AssemblyPilot-R03/)。 |
+
+启动工作台，点 **选择文件夹**，选中包含 `stage0`、`checks` 和 `reports` 的 `AssemblyPilot-R03` 目录。也可以点 **打开 EDA 工程**，选择 `stage0/PanelR03/PanelR03.eprj3`。普通复验无需启动嘉立创 EDA 客户端。
+
+### 2. 比较两版支架，再换一把螺丝刀
+
+在顶部切换方案，等待复验完成。进入 **检查 → 定位 H3**，展开 **检查依据与批杆尺寸**。按下表依次操作，观察同一安装孔的结论如何变化。
+
+| 试一次 | 预期结果 | 原因 |
+| --- | --- | --- |
+| 选 [C](AssemblyPilot-R03/reports/C.json)，批杆 Ø6.4 mm | 装配受阻 | 先装支架会挡住批杆，先装主板又会挡住支架的定位舌。 |
+| 切到 [C2](AssemblyPilot-R03/reports/C2.json)，保持 Ø6.4 mm | 仅一条顺序可行 | 支架增开 Ø9 mm 工具孔，批杆能通过。主板仍会挡住支架，所以要先装空支架。 |
+| 保持 C2，把批杆外径改为 `10`，点 **更新复验** | 再次受阻 | 批杆比工具孔更粗。换序也无法消除这处遮挡。 |
+
+把外径改回 `6.4` 并再次点 **更新复验**。此时同轴孔的单侧名义余量为 **(9 − 6.4) ÷ 2 = 1.3 mm**。在 **对比** 中可以回看改版前后的差异。
+
+### 3. 回放安装过程
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/h3-clearance.png" alt="定位 H3 后，蓝色批杆穿过工具孔，右侧可编辑批杆外径"></td>
+    <td width="50%"><img src="docs/images/playback.png" alt="第 13 个动作，主板已锁紧，屏幕 CN1 即将垂直插入 J1"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>看工具能否进退</b><br>蓝色区域表示批杆经过的空间。选中 H3 可查看孔心、孔径和单侧余量。</td>
+    <td valign="top"><b>看屏幕何时插入</b><br>拖到第 13 步，主板已经锁紧，此时才把屏幕的 CN1 垂直插入 J1。</td>
+  </tr>
+</table>
+
+C2 复验通过后，点右上角 **演示 → 播放安装流程**。17 个动作约 30 秒，可逐步查看、拖动时间轴或以 0.5–2 倍速回放。按 `Esc` 返回工作台。
+
+**空支架滑入 → 主板与隔套插入 → 锁 H3 → 补锁其余四颗螺钉 → 插屏 → 合盖 → 用 M7 深套筒锁紧螺母 → 压入旋钮帽**
+
+播放按钮不可用时，先回到 **检查** 确认路径完整、没有阻挡，并等待最新复验完成。
+
+### 4. 导出评审资料
+
+点 **导出评审包**，解压 ZIP 后打开 `仅供评审.html`，查看问题、建议步骤和待确认事项。同包 JSON 记录复验结果和文件索引。
+
+[下载 C 与 C2 对比样例](AssemblyPilot-Desktop/samples/PanelR03-C-C2-仅供评审.zip) · [结构参考样例](AssemblyPilot-Desktop/samples/PanelR03-C2-结构参考-仅供评审.zip) · [五类评审清单样例](AssemblyPilot-Desktop/samples/PanelR03-C2-五类清单-仅供评审.zip)
+
+## 已实现功能
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/structure.png" alt="结构面板以蓝框标出估算内腔，金色标出支撑位置"></td>
+    <td width="50%"><img src="docs/images/manufacturing.png" alt="制造面板逐项展示电路板、贴装、电子料、标准件和结构件的核对状态"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>结构 · 外壳需要留多大空间？</b><br>蓝框标出估算内腔，金色标出支撑位置。调整间隙、壁厚、螺钉或隔套后可重算，导出 DXF、简化 STEP、CSV 和 JSON。</td>
+    <td valign="top"><b>制造 · 打样前还缺什么？</b><br>逐项检查 PCB、SMT、立创商城电子料、嘉立创 FA 标准件和 3D 打印 / CNC 结构件的现有文件，汇总缺项与核对依据。</td>
+  </tr>
+</table>
+
+| 工作台 0.3 | 现在可以做什么 |
+| --- | --- |
+| **工程与物料** | 读取板框、安装孔和位号，关联 STEP 和 CSV / XLSX 物料表。点击位号定位器件，追查模型或高度缺失。 |
+| **路径与工具** | 在给定工序中搜索装配顺序，定位零件干涉，检查螺钉、批杆和套筒的操作空间，查看后续检修步骤。 |
+| **改版复验** | 监测输入变化，区分历史报告、缓存和本次结果。仅修改 BOM 时保留有效几何结果，关联文件变更后重新核对受影响的确认项。 |
+| **选型与清单** | 核对立创商城 C 编码和用量，从本地 FA 候选表匹配螺钉、隔套或铜柱。库存与下单仍需人工确认。 |
+
+**想导入自己的板子？** 可先参照 [KeyMini](KeyMini/) 试用单板矩形 `.eprj3` 的板框、孔位、位号读取和已对齐 STEP 预览。完整装配求解目前适配 R0.2、R0.3 两套面板，需要配套的[案例配置](AssemblyPilot-R03/stage0/cases/)、模型命名和安装方向。详见[工作台手册](AssemblyPilot-Desktop/README.md)。
+
+> [!IMPORTANT]
+> R0.2 和 R0.3 均暂缓投板。数字验证采用名义尺寸、刚体和指定直线路径，尚未完成实物装配、通电及联调。内腔估算还需复核线束、公差等实际空间，评审包和简化 STEP 仅供设计核对。
+
+## 验证案例
+
+示例工程包含六个对照案例。可以用 A 和 B 观察换序的作用，用 C 和 C2 判断是否需要改结构，再用 D1 和 D2 检查异常能否被拦截。
+
+| R0.3 案例 | 预期行为 |
+| --- | --- |
+| [A](AssemblyPilot-R03/reports/A.json) · 正常装配 | 三种允许的关键工序顺序均可行。 |
+| [B](AssemblyPilot-R03/reports/B.json) · 需要换序 | 先插主板、锁 H3，再装支架。 |
+| [C](AssemblyPilot-R03/reports/C.json) · 相互阻挡 | 三种顺序均受阻，需修改结构。 |
+| [C2](AssemblyPilot-R03/reports/C2.json) · 工具孔改版 | 先装支架、再插主板、最后锁 H3，之后完成插屏等工序。 |
+| [D1](AssemblyPilot-R03/reports/D1.json) · 数据缺失 | 指出 J1 实体或高度缺失，要求补充资料。 |
+| [D2](AssemblyPilot-R03/reports/D2.json) · 孔位偏差 | 指出 H5 孔位超差，要求复核。 |
+
+仓库已归档的数字回归记录中，[R0.2 通过 29/29 项](AssemblyPilot-R02/reports/verification.json)，[R0.3 通过 34/34 项](AssemblyPilot-R03/reports/verification.json)。其中包含对受阻和异常案例的拦截检查。
+
+## 开发计划
+
+### 下一步 · 用实物检验数字结论
+
+- [ ] 核对屏幕插接高度、编码器固定槽与上盖配合，记录样件偏差。
+- [ ] 实测批杆、夹头和深套筒尺寸，复验 C 与 C2，比较实际阻挡点与预测位置。
+- [ ] 核对供电余量和背光限流。完成首板装配后，验证五处螺钉的检修空间、合盖后的温升和无线信号，以及 Home Assistant 的温湿度上报与旋钮控制。
+
+进度见[开发记录](https://github.com/jio-demon/AssemblyPilot/issues/1)和 [R0.3 首件记录表](AssemblyPilot-R03/实物验证.md)。
+
+### 后续软件方向 · 待评估，尚未排期
+
+- [ ] **自定义装配工程**　在三维视图中选择零件组、指定插入方向和工具轴线，让其他板卡也能建立自己的复验案例。
+- [ ] **改版影响定位**　标出改动的零件和受影响的工序，减少局部调整后的重复计算。
+- [ ] **浏览器分步回放**　让评审者直接在导出的 HTML 中逐步查看装配过程和阻挡位置。
+- [ ] **批量复验**　提供统一的命令行入口，批量检查多套方案并汇总回归差异。
 
 ## 源码与资料
+
+[构建与核验](AssemblyPilot-Desktop/README.md#开发与核验) · [完整使用说明](AssemblyPilot-Desktop/README.md) · [中文视频字幕](AssemblyPilot-Desktop/samples/AssemblyPilot-0.3-使用讲解.srt) · [发布附件校验值](SHA256SUMS.txt)
+
+<details>
+<summary>展开仓库目录与版本记录</summary>
 
 | 目录 | 内容 |
 | --- | --- |
 | [Windows 工作台](AssemblyPilot-Desktop/) | C# 宿主、React 和 Three.js 界面、Python 引擎、构建脚本、验证脚本及[评审样例](AssemblyPilot-Desktop/samples/) |
 | [R0.1](AssemblyPilot/) | 初版面板、六个装配案例、投板前复核 |
-| [R0.2](AssemblyPilot-R02/) | 带屏支架方案、EDA 工程、STEP 模型和回归报告，另见[首板核对单](R02-首板核对单.html) |
-| [R0.3](AssemblyPilot-R03/) | 分步插屏方案、[物料表](AssemblyPilot-R03/BOM/)、[装配案例](AssemblyPilot-R03/stage0/cases/)和[复验记录](AssemblyPilot-R03/reports/verification.json) |
+| [R0.2](AssemblyPilot-R02/) | 带屏支架方案、EDA 工程、STEP 模型、回归报告及[首板核对单](R02-首板核对单.html) |
+| [R0.3](AssemblyPilot-R03/) | 分步插屏方案、[物料表](AssemblyPilot-R03/BOM/)、[装配案例](AssemblyPilot-R03/stage0/cases/)和[四阶段报告](AssemblyPilot-R03/reports/index.html) |
 | [KeyMini](KeyMini/) | 小型按键板导入测试工程、物料表及 STEP |
 | [立项材料](立项材料/) · [预研](预研/) · [采购与复核资料](outputs/) | 项目目标、工具验证、装配调研和采购核对表 |
 
-各面板目录的 `p0` 保存对应版本的求解代码，`tools` 保存工程生成与核对工具。构建工作台需保留这些目录的相对位置。Python 环境可参考[依赖版本](预研/装配调研/wrench-deps.txt)重建，构建和验证命令见[开发与核验](AssemblyPilot-Desktop/README.md#开发与核验)。本地打开工程中的 HTML 报告时，请先下载或克隆完整目录。
+各面板目录的 `p0` 保存对应版本的求解代码，`tools` 保存工程生成与核对工具。构建工作台需保留这些目录的相对位置。Python 环境可参考[依赖版本](预研/装配调研/wrench-deps.txt)重建。本地打开工程中的 HTML 报告时，请先下载或克隆完整目录。
 
-## 版本记录
+2026-12-21 首次归档建仓前的开发成果。历史安装包和阶段压缩包保留各自生成时的内容。
 
-2026-12-21 首次归档建仓前的开发成果。[安装包和工程包校验值](SHA256SUMS.txt)对应发布附件。历史安装包和阶段压缩包保留各自生成时的内容。
+</details>
 
 #嘉立创EDA AI生态热身赛
