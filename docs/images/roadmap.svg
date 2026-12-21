@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="740" viewBox="0 0 1040 740" role="img" aria-labelledby="title desc">
+  <title id="title">AssemblyPilot 开发目标流程</title>
+  <desc id="desc">从嘉立创 EDA 工程自动解析 PCB、BOM 和 3D 模型。并行检查结构干涉、规划装配顺序和选择标准件。给出修改建议、验证工具空间并匹配螺丝和铜柱。修改后自动复验，确认放行后生成 PCB、SMT、立创商城、嘉立创 FA、3D 打印及 CNC 五类制造资料。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 9 4.5 0 9Z" fill="#587698"/>
+    </marker>
+    <style>
+      text { font: 600 23px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; text-anchor: middle; fill: #163252 }
+      .line { fill: none; stroke: #587698; stroke-width: 2.2; stroke-linejoin: round; marker-end: url(#arrow) }
+      .paper { fill: #fff; stroke: #b9cde3; stroke-width: 1.6 }
+      .light { fill: #fff }
+      .branch { fill: #e8f1ff; stroke: #97bbf4; stroke-width: 1.6 }
+      .output { fill: #e2f6f1; stroke: #82caba; stroke-width: 1.6 }
+      .output text { fill: #0e655b; stroke: none; font-size: 21px }
+    </style>
+  </defs>
+  <rect width="1040" height="740" rx="22" fill="#f3f7fc"/>
+  <g class="line">
+    <path d="M520 78V103"/>
+    <path d="M520 159V184"/>
+    <path d="M520 242V269H180V294"/>
+    <path d="M520 242V294"/>
+    <path d="M520 269H860V294"/>
+    <path d="M180 350V377"/>
+    <path d="M520 350V377"/>
+    <path d="M860 350V377"/>
+    <path d="M520 433V485"/>
+    <path d="M520 541V575"/>
+    <path d="M520 633V656H112V678"/>
+    <path d="M316 656V678"/>
+    <path d="M520 656V678"/>
+    <path d="M724 656V678"/>
+    <path d="M520 656H928V678"/>
+  </g>
+  <path d="M180 433V459H860V433" fill="none" stroke="#587698" stroke-width="2.2" stroke-linejoin="round"/>
+  <g fill="#587698">
+    <circle cx="520" cy="269" r="4"/><circle cx="520" cy="459" r="4"/>
+    <circle cx="520" cy="656" r="4"/><circle cx="316" cy="656" r="3.5"/><circle cx="724" cy="656" r="3.5"/>
+  </g>
+  <rect x="315" y="22" width="410" height="56" rx="12" fill="#142b49"/>
+  <text x="520" y="58" class="light">嘉立创 EDA 工程</text>
+  <rect x="274" y="105" width="492" height="54" rx="12" class="paper"/>
+  <text x="520" y="140">自动解析 PCB、BOM、3D 模型</text>
+  <rect x="315" y="186" width="410" height="56" rx="12" fill="#225dd4"/>
+  <text x="520" y="222" class="light">智能整机装配分析</text>
+  <g class="branch">
+    <rect x="40" y="296" width="280" height="54" rx="12"/>
+    <rect x="380" y="296" width="280" height="54" rx="12"/>
+    <rect x="720" y="296" width="280" height="54" rx="12"/>
+  </g>
+  <text x="180" y="331">结构干涉检查</text>
+  <text x="520" y="331">装配顺序规划</text>
+  <text x="860" y="331">标准件选型</text>
+  <g class="paper">
+    <rect x="40" y="379" width="280" height="54" rx="12"/>
+    <rect x="380" y="379" width="280" height="54" rx="12"/>
+    <rect x="720" y="379" width="280" height="54" rx="12"/>
+  </g>
+  <text x="180" y="414">修改建议</text>
+  <text x="520" y="414">工具空间验证</text>
+  <text x="860" y="414">螺丝、铜柱匹配</text>
+  <rect x="315" y="487" width="410" height="54" rx="12" class="branch"/>
+  <text x="520" y="522">修改后自动复验</text>
+  <text x="631" y="565" style="font-size:17px;fill:#45627f">核对资料并确认放行</text>
+  <rect x="315" y="577" width="410" height="56" rx="12" fill="#0d7469"/>
+  <text x="520" y="613" class="light">生成整机制造资料包</text>
+  <g class="output">
+    <rect x="18" y="680" width="188" height="44" rx="10"/>
+    <rect x="222" y="680" width="188" height="44" rx="10"/>
+    <rect x="426" y="680" width="188" height="44" rx="10"/>
+    <rect x="630" y="680" width="188" height="44" rx="10"/>
+    <rect x="834" y="680" width="188" height="44" rx="10"/>
+    <text x="112" y="710">PCB</text>
+    <text x="316" y="710">SMT</text>
+    <text x="520" y="710">立创商城</text>
+    <text x="724" y="710">嘉立创 FA</text>
+    <text x="928" y="710">3D 打印 / CNC</text>
+  </g>
+</svg>
