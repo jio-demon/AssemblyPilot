@@ -6,10 +6,22 @@ const cache=process.argv[2]
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'))
 const source=fs.readFileSync('ui/Viewer.tsx','utf8')
   .replace('new THREE.WebGLRenderer(', 'new globalThis.NoPixels(')
-const code=buildSync({stdin:{contents:source+"\nexport {createScene}; export {sequence,frameAt} from './motion'",loader:'tsx',resolveDir:path.resolve('ui')},
+const code=buildSync({stdin:{contents:source+"\nexport {createScene,boardGeometry}; export {sequence,frameAt} from './motion'",loader:'tsx',resolveDir:path.resolve('ui')},
   bundle:true,platform:'node',format:'cjs',write:false}).outputFiles[0].text
 const api={}
 new Function('module','require',code)(api,require)
+const rounded=api.exports.boardGeometry({outline:[[0,0],[96.52,0],[96.52,-49.53],[0,-49.53],[0,0]],
+  cornerRadius:3.302,thickness:1.6,holes:[]})
+const vertices=rounded.attributes.position
+let area=0
+for(let index=0;index<vertices.count;index+=3){
+  if([0,1,2].some(delta=>vertices.getZ(index+delta)<1))continue
+  const edge=(axis,delta)=>vertices.getComponent(index+delta,axis)-vertices.getComponent(index,axis)
+  area+=Math.abs(edge(0,1)*edge(1,2)-edge(0,2)*edge(1,1))/2
+}
+assert(Math.abs(area-(96.52*49.53-(4-Math.PI)*3.302**2))<.15)
+rounded.dispose()
+if(!cache)process.exit(0)
 let renderFrame
 let canvas
 let modelCount
@@ -96,5 +108,41 @@ for(const [rev,scheme] of [['02','C'],['02','C2'],['03','C2']]){
   renderFrame()
   assert(!role('cover')[0].visible)
   console.log(rev,steps.length,elapsed,'ms')
+}
+if(process.argv[3]){
+  const profile=process.argv[3]
+  const folders=fs.readdirSync(path.join(profile,'models'),{recursive:true})
+  const record=read(path.join(profile,'models',folders.find(name=>name.endsWith('record.json'))))
+  const parts={}
+  for(const [name,sha] of Object.entries(record.files)){
+    if(name!=='Assembly.step')parts[name.slice(0,-5)]=read(path.join(profile,'meshes',sha+'-2.json'))
+  }
+  const board={outline:[[0,0],[50,0],[50,30],[0,30],[0,0]],thickness:1.6}
+  const pilot={review:record.evidence,conflict:[],stand:record.params.stand}
+  const data={board,axes:{},options:{},pilot,key:record.id}
+  const props={parts,data,selected:'',hidden:[],exploded:false,focus:0}
+  const update=()=>{viewer.update(props);renderFrame()}
+  update()
+  assert.equal(modelCount,Object.keys(record.report.byLabel).length)
+  const part=name=>rig.children.find(item=>item.name===name)
+  assert(part('key_SW1')&&part('Cover')&&part('J1'))
+  pilot.shifts={board:12,supports:0}
+  update()
+  assert.equal(part('J1').position.z,12)
+  assert(!part('Cover').visible)
+  pilot.shifts={board:0,supports:0,Washer1:0,Screw1:5}
+  update()
+  assert.equal(part('Screw1').position.z,5)
+  assert(!part('Screw2').visible)
+  pilot.tool={...record.report.motions.find(item=>item.tool),shift:2}
+  update()
+  assert.equal(guide.children[0].position.z,pilot.tool.origin[2]+23)
+  delete pilot.tool
+  delete pilot.shifts
+  pilot.proposal={holes:[],size:[54,32],diffs:[{kind:'component',label:'J1',before:[7.5,15],after:[8.5,15]}]}
+  update()
+  assert.equal(part('J1').position.x,1)
+  assert.equal(guide.children.length,2)
+  console.log('AI',modelCount,'parts / keyed motion / driver / PCB delta')
 }
 viewer.close()

@@ -1,0 +1,135 @@
+.ap-skills {
+  --aps-blue: #175ddc;
+  --aps-line: #dce5f0;
+  --aps-sub: #5c708b;
+  display: grid;
+  grid-template-columns: minmax(206px, 27%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  max-height: 560px;
+  min-height: 0;
+  background: #fff;
+  color: #192b45;
+  font: 14px/1.55 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+.ap-skills *, .ap-skills *::after { box-sizing: border-box }
+.ap-skills button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 11px;
+  font: 500 13px/20px "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  color: #38506e;
+  border: 1px solid #d5dfe9;
+  border-radius: 7px;
+  background: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ap-skills button:hover:not(:disabled) { background: #eef4ff; color: var(--aps-blue) }
+.ap-skills button:disabled { opacity: .45; cursor: default }
+.ap-skills button:focus-visible, .ap-skills .aps-info:focus-visible { outline: 2px solid #538dff; outline-offset: -2px }
+.ap-skills svg.lucide { width: 16px; height: 16px; flex: none }
+.ap-skills .aps-library, .ap-skills .aps-detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ap-skills .aps-library {
+  background: #f7f9fd;
+  border: 1px solid var(--aps-line);
+  border-radius: 10px;
+  padding: 12px 10px;
+}
+.ap-skills .aps-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 7px;
+  border: 1px solid #d5dfed;
+  background: white;
+  color: var(--aps-sub);
+  padding: 0 9px;
+}
+.ap-skills .aps-search:focus-within, .ap-skills .aps-body:focus {
+  border-color: #6699ee;
+  box-shadow: 0 0 0 2px #175ddc12;
+  outline: none;
+}
+.ap-skills .aps-search input {
+  color: #192b45;
+  width: 100%;
+  min-width: 0;
+  height: 33px;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  border: 0;
+}
+.ap-skills .aps-count { display: flex; justify-content: space-between; margin: 14px 5px 6px; color: var(--aps-sub); font-size: 12px }
+.ap-skills .aps-list { flex: 1; overflow-y: auto; min-height: 0 }
+.ap-skills .aps-list button {
+  width: 100%;
+  min-height: 40px;
+  justify-content: start;
+  gap: 9px;
+  padding: 8px;
+  margin: 1px 0;
+  background: none;
+  border: 0;
+}
+.ap-skills .aps-list button[aria-pressed="true"] { background: #e2edff; color: #1254c6; font-weight: 600 }
+.ap-skills .aps-list button span, .ap-skills .aps-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ap-skills .aps-list button span { margin-right: auto }
+.ap-skills .aps-list i { flex: none; border-radius: 50%; width: 7px; height: 7px }
+.ap-skills .aps-on { background: #0b9976 }
+.ap-skills .aps-off { border: 1px solid #8d9cb2 }
+.ap-skills .aps-pending { background: #df8816 }
+.ap-skills .aps-import { width: 100%; color: var(--aps-blue); margin-top: 12px; border-color: #c5d7f5 }
+.ap-skills .aps-empty { text-align: center; align-self: center; padding: 20px 4px; color: var(--aps-sub) }
+.ap-skills .aps-detail { padding: 3px 1px 0 22px }
+.ap-skills .aps-heading, .ap-skills .aps-actions, .ap-skills .aps-tabs { display: flex; align-items: center; gap: 9px; flex: none }
+.ap-skills .aps-title { font-size: 18px; font-weight: 650 }
+.ap-skills .aps-badge { border-radius: 5px; background: #edf4ff; color: #275fb8; font-size: 12px; white-space: nowrap; padding: 2px 7px }
+.ap-skills .aps-switch { margin-left: auto; border: 0; font-size: 12px; padding: 5px; gap: 8px; flex: none }
+.ap-skills .aps-switch i { display: flex; width: 34px; border-radius: 20px; padding: 3px; background: #94a3b8 }
+.ap-skills .aps-switch i::after { content: ""; width: 14px; height: 14px; background: white; border-radius: 50% }
+.ap-skills .aps-switch[aria-checked="true"] i { background: var(--aps-blue); justify-content: end }
+.ap-skills .aps-description { color: var(--aps-sub); margin: 5px 0 10px; font-size: 13px; max-height: 64px; overflow: auto; overflow-wrap: anywhere }
+.ap-skills .aps-tabs { border-bottom: 1px solid var(--aps-line); gap: 19px; margin-bottom: 12px }
+.ap-skills .aps-tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 2px; margin-bottom: -1px }
+.ap-skills .aps-tabs button[aria-pressed="true"] { color: var(--aps-blue); border-bottom-color: currentColor; font-weight: 600 }
+.ap-skills .aps-body, .ap-skills .aps-info {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--aps-line);
+  border-radius: 9px;
+  padding: 13px 15px;
+  margin: 0;
+  color: #243b59;
+  background: #fcfdff;
+  font: 13px/1.8 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+.ap-skills .aps-info dl { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 6px 8px; margin: 0 0 16px }
+.ap-skills .aps-info dt { color: var(--aps-sub) }
+.ap-skills .aps-info dd { margin: 0; user-select: text }
+.ap-skills .aps-info pre { font: 13px/1.65 Consolas, "Microsoft YaHei UI", monospace; white-space: pre-wrap; margin: 6px 0 14px; user-select: text }
+.ap-skills .aps-actions { margin-top: 13px; flex-wrap: wrap }
+.ap-skills .aps-message { color: var(--aps-sub); font-size: 12px; flex: 1; min-width: 92px }
+.ap-skills .aps-save { background: var(--aps-blue); border-color: transparent; color: white }
+.ap-skills .aps-save:hover:not(:disabled) { background: #104dbb; color: white }

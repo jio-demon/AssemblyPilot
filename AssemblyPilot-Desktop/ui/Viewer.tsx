@@ -8,12 +8,13 @@ import {Frame,group,displacement} from './motion'
 export type MeshData = {positions:string,triangles:string,label:string}
 export type Parts = Record<string, MeshData[]>
 const colors:Record<string,number> = {
+  supports:0xe0a749,fasteners:0x8798ac,brackets:0x4478bd,lid:0xd3e2f5,knobs:0x263953,nuts:0xe0a749,
   base:0xb8c7d9, sleeves:0xe0a749, bolts:0x8798ac, tft:0x173346, cover:0xe0e7f0,
   controls:0x334258, carrier:0x4478bd, tool:0x268fff
 }
 
 function surface(role:string, label:string) {
-  if (role==='pcba') {
+  if (role==='pcba'||role==='board') {
     if (label.startsWith('PCB_')) return 0x197967
     if (label === 'ENC1') return 0xc5ced6
     if (/^R\d/.test(label)) return 0x9bb7d4
@@ -40,7 +41,17 @@ function dispose(group:THREE.Object3D) {
 }
 
 function boardGeometry(board:any) {
-  const outline=new THREE.Shape(board.outline.map(([left,back]:number[])=>new THREE.Vector2(left,back)))
+  const radius=board.cornerRadius
+  const outline=new THREE.Shape(radius?undefined:board.outline.map(([left,back]:number[])=>new THREE.Vector2(left,back)))
+  if(radius){
+    const [[left,top],,[right,bottom]]=board.outline
+    outline.moveTo(left+radius,bottom)
+    outline.absarc(right-radius,bottom+radius,radius,-Math.PI/2,0,false)
+    outline.absarc(right-radius,top-radius,radius,0,Math.PI/2,false)
+    outline.absarc(left+radius,top-radius,radius,Math.PI/2,Math.PI,false)
+    outline.absarc(left+radius,bottom+radius,radius,Math.PI,Math.PI*1.5,false)
+    outline.closePath()
+  }
   for (const hole of board.holes) {
     const circle=new THREE.Path()
     circle.absarc(hole.xy[0],hole.xy[1],hole.diameter/2,0,Math.PI*2,false)
@@ -183,7 +194,7 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
         part.add(edges)
         rig.add(part)
       }
-      if (!parts.pcba) add("pcba","PCB_"+data.name,boardGeometry(data.board))
+      if (!parts.pcba&&!parts.board) add("pcba","PCB_"+data.name,boardGeometry(data.board))
       for (const [role,items] of values) for (const part of items) {
         const geom=new THREE.BufferGeometry()
         geom.setAttribute("position",new THREE.BufferAttribute(new Float32Array(decode(part.positions)),3))
@@ -194,11 +205,11 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
       bounds.getCenter(target)
       const size=bounds.getSize(new THREE.Vector3())
       target.z=Math.min(target.z,12)
-      width=Math.max(30,Math.max(size.x,size.y)*1.53)
+      width=Math.max(30,Math.max(size.x,size.y,data.pilot?size.z:0)*1.53)
       if (initial) {pose('iso');initial=false}
       resize()
     }
-    const lifts:Record<string,number>={base:-16,bolts:14,pcba:0,carrier:22,tft:37,controls:62,cover:48,tool:15}
+    const lifts:Record<string,number>={base:-16,bolts:14,pcba:0,carrier:22,tft:37,controls:62,cover:48,tool:15,nuts:-24,supports:-8,fasteners:12,brackets:18,lid:28,knobs:39}
     for (const part of rig.children as THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]) {
       const role=part.userData.role
       part.position.set(0,0,exploded ? lifts[role] || 0 : props.designMode && role==='pcba' && !parts.pcba ? data.design.config.support : 0)
@@ -209,8 +220,60 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
       part.material.transparent=role==='tool' || (focus && role==='carrier')
       part.material.opacity=role==='tool'?.35:part.material.transparent?.68:1
       part.material.depthWrite=!part.material.transparent
+      if(data.pilot){
+        const state=data.pilot
+        const shift=state.shifts?.[part.name]??state.shifts?.[role]
+        if(state.shifts){
+          part.visible=role==='base'||shift!==undefined
+          part.position.z=shift??0
+        }
+        const delta=state.proposal?.diffs.find((item:any)=>item.kind==='component'&&item.label===part.name)
+        if(delta){
+          part.position.x=delta.after[0]-delta.before[0]
+          part.position.y=delta.after[1]-delta.before[1]
+          part.material.color.setHex(0xe88025)
+        } else if(state.conflict.includes(part.name)) part.material.color.setHex(0xeb4431)
+        else if(!highlight&&state.review[part.name]?.review) part.material.color.setHex(0xb68742)
+        if(role==='lid'&&part.name==='Cover'&&!highlight){
+          part.material.transparent=true
+          part.material.opacity=.42
+          part.material.depthWrite=false
+        }
+      }
     }
     dispose(guide)
+    if(data.pilot){
+      const {tool,proposal,stand}=data.pilot
+      if(tool){
+        const rod=new THREE.Mesh(new THREE.CylinderGeometry(tool.diameter/2,tool.diameter/2,42,32),
+          new THREE.MeshBasicMaterial({color:0x1683df,transparent:true,opacity:.65}))
+        rod.rotation.x=Math.PI/2
+        rod.position.set(tool.origin[0],tool.origin[1],tool.origin[2]+21+tool.shift)
+        guide.add(rod)
+      }
+      if(proposal){
+        const board=data.board
+        const left=Math.min(...board.outline.map((point:number[])=>point[0]))
+        const back=Math.min(...board.outline.map((point:number[])=>point[1]))
+        const [width,depth]=proposal.size
+        const outline=[[left,back],[left+width,back],[left+width,back+depth],[left,back+depth],[left,back]]
+        const sheet=new THREE.Mesh(boardGeometry({...board,holes:proposal.holes,outline}),
+          new THREE.MeshBasicMaterial({color:0x159dcb,transparent:true,opacity:.36,depthTest:false,depthWrite:false}))
+        sheet.position.z=stand
+        guide.add(sheet)
+        for(const diff of proposal.diffs){
+          if(diff.kind==='outline')continue
+          const height=stand+board.thickness+2
+          const vector=new THREE.Vector3(diff.after[0]-diff.before[0],diff.after[1]-diff.before[1],0)
+          const distance=vector.length()
+          if(!distance)continue
+          const arrow=new THREE.ArrowHelper(vector.normalize(),new THREE.Vector3(diff.before[0],diff.before[1],height),distance,0xe36518)
+          arrow.traverse(item=>{if(item instanceof THREE.Mesh||item instanceof THREE.Line)item.material.depthTest=false})
+          arrow.renderOrder=5
+          guide.add(arrow)
+        }
+      }
+    }
     if(props.designMode) addDesignGuide(guide,data.design,data.axes.H3)
     interference=null
     if (props.hit) {
@@ -326,29 +389,37 @@ type ViewerProps={data:any,parts:Parts,selected:string,hidden:string[],exploded:
 
 function BoardMap({data,selected,onPick,designMode}:ViewerProps) {
   const {board,design}=data
+  const components=Object.entries(board.components)
   const [left,back,right,front]=design.cavity
   const unit=Math.max(right-left,front-back)/110
   const padding=unit*8
   const frame=[left-padding,-front-padding,right-left+padding*2,front-back+padding*2]
   return <svg className="boardMap" viewBox={frame.join(' ')} aria-label="板卡俯视图">
     {designMode && <rect x={left} y={-front} width={right-left} height={front-back} fill="#d7eaff" stroke="#347df4" strokeWidth={unit*.46} strokeDasharray={`${2*unit} ${unit}`}/>}
-    <polygon points={board.outline.map(([posX,posY]:number[])=>`${posX},${-posY}`).join(' ')} fill="#14665e" stroke="#0a4d48" strokeWidth={unit*.5}/>
+    {board.cornerRadius?
+      <rect x={board.outline[0][0]} y={-board.outline[0][1]} width={board.size[0]} height={board.size[1]} rx={board.cornerRadius} fill="#14665e" stroke="#0a4d48" strokeWidth={unit*.5}/>:
+      <polygon points={board.outline.map(([posX,posY]:number[])=>`${posX},${-posY}`).join(' ')} fill="#14665e" stroke="#0a4d48" strokeWidth={unit*.5}/>}
     {design.holes.map((hole:any)=><g key={hole.name}>
       {designMode && <circle cx={hole.xy[0]} cy={-hole.xy[1]} r={design.config.outer/2} fill="#e1aa47"/>}
       <circle cx={hole.xy[0]} cy={-hole.xy[1]} r={hole.diameter/2} fill="#eff5ff"/>
     </g>)}
-    {Object.entries(board.components).map(([ref,item]:any)=>{
+    {components.map(([ref,item]:any)=>{
       const bounds=data.bounds[ref]
-      const active=selected==='pcba:'+ref
+      const active=selected==='pcba:'+ref||selected==='board:'+ref
       return <g key={ref} onClick={()=>onPick('pcba',ref)} style={{cursor:'pointer'}}>
-        <title>{ref}　{data.parts[ref]}</title>
+        <title>{ref}　{item.footprint||data.parts[ref]}</title>
         {bounds && <rect x={bounds[0][0]} y={-bounds[1][1]} width={bounds[1][0]-bounds[0][0]} height={bounds[1][1]-bounds[0][1]}
           rx={unit*.5} fill={active?'#276fd8':'#203850'} stroke="#9cc2c3" strokeWidth={unit*.17}/>}
         <circle cx={item.xy[0]} cy={-item.xy[1]} r={unit*.64} fill={active?'#ffcc66':'#9fd8d3'}/>
-        <text x={item.xy[0]} y={-item.xy[1]-1.3*unit} textAnchor="middle" fontSize={unit*2.65}
-          fill="white" stroke="#143443" strokeWidth={unit*.65} paintOrder="stroke">{ref}</text>
+        {(components.length<=80||active)&&<text x={item.xy[0]} y={-item.xy[1]-1.3*unit} textAnchor="middle" fontSize={unit*2.65}
+          fill="white" stroke="#143443" strokeWidth={unit*.65} paintOrder="stroke">{ref}</text>}
       </g>
     })}
+    {data.pilot?.proposal?.diffs.map((diff:any)=>diff.kind==='outline'?
+      <rect key="outline" x={Math.min(...board.outline.map((point:number[])=>point[0]))}
+        y={-Math.min(...board.outline.map((point:number[])=>point[1]))-diff.after[1]} width={diff.after[0]} height={diff.after[1]} fill="none" stroke="#f59224" strokeWidth={unit*.6}/>:
+      <g key={diff.label} stroke="#ffb645" strokeWidth={unit*.55}><line x1={diff.before[0]} y1={-diff.before[1]} x2={diff.after[0]} y2={-diff.after[1]}/>
+      <circle cx={diff.after[0]} cy={-diff.after[1]} r={unit} fill="none"/></g>)}
     {designMode && design.access && <circle cx={data.axes.H3[0]} cy={-data.axes.H3[1]} r={design.access/2}
       stroke="#fbc357" strokeWidth={unit*.5} fill="none"/>}
     <text x={(left+right)/2} y={-back+padding*.77} textAnchor="middle" fill="#44678c" fontSize={unit*3.2}>

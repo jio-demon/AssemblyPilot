@@ -3,29 +3,42 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.3.0">下载 Windows 版 0.3</a></strong>　·　
-  <a href="AssemblyPilot-Desktop/samples/AssemblyPilot-0.3-使用讲解.mp4">观看演示 1 分 53 秒</a>　·　
+  <strong><a href="https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.4.0">下载 Windows 版 0.4</a></strong>　·　
+  <a href="docs/releases/v0.4.0.md">更新说明</a>　·　
+  <a href="AssemblyPilot-Desktop/AI工作台.md">AI 工作台手册</a>　·　
   <a href="#快速上手">快速上手</a>　·　
   <a href="#已实现功能">已实现功能</a>　·　
   <a href="#开发计划">开发计划</a>
 </p>
 
-**屏幕支架装好了，螺丝刀还能伸到主板的 H3 安装孔吗？** 如果先把主板锁好，支架又能沿导轨滑进去吗？
+**打开嘉立创 EDA 工程，生成主板和外壳，检查哪里装不进去。** AssemblyPilot 是面向小型电子设备的 Windows 装配工作台。你可以在本地生成 STEP 评审模型，也可以连接 OpenAI 兼容服务，用自然语言调整结构，再由本地几何引擎复验。
 
-AssemblyPilot 是一款面向小型电子设备的 Windows 装配工作台。它结合嘉立创 EDA 工程、STEP 模型和工具尺寸，沿指定方向检查零件和工具的完整移动路径，帮你在打样前判断 **换个顺序就能装好，还是得改结构**。
+## 快速上手
+
+| 0.4 预发布版 | 用途 |
+| --- | --- |
+| [下载 Windows x64 安装包](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.4.0/AssemblyPilot-0.4-Setup-x64.exe) | 需要 .NET Framework 4.8 和 Edge WebView2 Runtime。未签名，支持与 0.3 并行安装。[核对 SHA-256](SHA256SUMS.txt) |
+| [下载 KeyMini 按键板](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.4.0/AssemblyPilot-KeyMini.zip) | 含工程、BOM 和 STEP。解压后保留整个目录。已克隆仓库可直接使用 [KeyMini](KeyMini/) |
+
+1. 打开 `KeyMini/KeyMini.eprj3`，点击 **本地主板**，在左侧搜索 `J1`，核对模型来源、尺寸和焊盘。
+2. 点击 **本地整机**，进入 **验证** 查看干涉与待确认项。可接受候选、回到历史版本，或导出分件和整机 STEP 评审包。
+3. 想用自然语言改结构时，在 **AI 服务** 填入接口地址、API Key 和模型名称。输入「保持按键位置不变，把侧隙调到 3 mm」，点击 **生成壳体**，再对照前后方案。
+
+打开工程和本地建模无需密钥。手动发起 AI 任务会向所选服务发送工程摘要。局域网私有 IP 可使用 HTTP，密钥和资料会明文传输，请仅在可信网络使用。[服务设置与数据范围](AssemblyPilot-Desktop/AI工作台.md#资料与权限) · [第三方技能来源及许可](AssemblyPilot-Desktop/THIRD_PARTY_NOTICES.md)
+
+**复杂板实测**　四层徽章工程共 295 个位号。排除 1 个二维码后，294 个器件均匹配到客户端 STEP，生成 300 个可预览部件。仍有一处微小相交和一项网表问题。[查看耗时、误差和限制](AssemblyPilot-Desktop/复杂板实测.md)
+
+## 原工作台教程
+
+**屏幕支架装好了，螺丝刀还能伸到 H3 安装孔吗？** 如果先把主板锁好，支架又能沿导轨滑进去吗？用下面的 R0.3 示例比较两版支架。[观看原工作台演示 · 1 分 53 秒](AssemblyPilot-Desktop/samples/AssemblyPilot-0.3-使用讲解.mp4)
 
 ![R0.3 工作台在三维模型中标出 H3，右侧显示 C2 方案仅有一条可行顺序](docs/images/workbench.png)
 
 *智能家居面板 R0.3 · 左侧可隐藏零件，中间可旋转和分解模型，右侧可定位阻挡点、查看依据和建议顺序。*
 
-## 快速上手
-
 ### 1. 打开示例工程
 
-| 下载 | 用法 |
-| --- | --- |
-| [Windows x64 安装包](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.3.0/AssemblyPilot-0.3-Setup-x64.exe) | 安装工作台。需要 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。当前为未签名试用版，可[核对 SHA-256](SHA256SUMS.txt)。 |
-| [R0.3 示例工程](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.3.0/AssemblyPilot-R03.zip) | 解压后保留完整目录。安装包内含离线讲解，EDA 工程和 STEP 模型随示例工程提供。已克隆仓库可直接使用 [AssemblyPilot-R03](AssemblyPilot-R03/)。 |
+下载并解压 [R0.3 示例工程](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.3.0/AssemblyPilot-R03.zip)，保留完整目录。已克隆仓库可直接使用 [AssemblyPilot-R03](AssemblyPilot-R03/)。下文的 R0.3 指面板设计版本，使用 0.4 工作台即可复验。
 
 启动工作台，点 **选择文件夹**，选中包含 `stage0`、`checks` 和 `reports` 的 `AssemblyPilot-R03` 目录。也可以点 **打开 EDA 工程**，选择 `stage0/PanelR03/PanelR03.eprj3`。普通复验无需启动嘉立创 EDA 客户端。
 
@@ -79,14 +92,17 @@ C2 复验通过后，点右上角 **演示 → 播放安装流程**。17 个动�
   </tr>
 </table>
 
-| 工作台 0.3 | 现在可以做什么 |
+| 工作台 0.4 | 现在可以做什么 |
 | --- | --- |
+| **主板与壳体** | 优先匹配工程 STEP，缺件生成可编辑的待确认包络。按参数生成底壳、上盖、隔柱、紧固件、按键帽等部件。 |
+| **AI 与 Skill** | 8 项内置技能支持分析、补模、规划、验证和优化。自动优化最多 3 轮，可中止，候选由用户选择。 |
+| **PCB 变更** | 预览位号、孔位、板框及受影响网络。确认后仅写新副本，支持有限的局部重连。[适用条件](AssemblyPilot-Desktop/PCB变更说明.md) |
 | **工程与物料** | 读取板框、安装孔和位号，关联 STEP 和 CSV / XLSX 物料表。点击位号定位器件，追查模型或高度缺失。 |
 | **路径与工具** | 在给定工序中搜索装配顺序，定位零件干涉，检查螺钉、批杆和套筒的操作空间，查看后续检修步骤。 |
 | **改版复验** | 监测输入变化，区分历史报告、缓存和本次结果。仅修改 BOM 时保留有效几何结果，关联文件变更后重新核对受影响的确认项。 |
 | **选型与清单** | 核对立创商城 C 编码和用量，从本地 FA 候选表匹配螺钉、隔套或铜柱。库存与下单仍需人工确认。 |
 
-**想导入自己的板子？** 可先参照 [KeyMini](KeyMini/) 试用单板矩形 `.eprj3` 的板框、孔位、位号读取和已对齐 STEP 预览。完整装配求解目前适配 R0.2、R0.3 两套面板，需要配套的[案例配置](AssemblyPilot-R03/stage0/cases/)、模型命名和安装方向。详见[工作台手册](AssemblyPilot-Desktop/README.md)。
+**导入自己的板子**　AI 工作台支持单板、轴对齐的矩形折线和未旋转的 `R` 类型矩形或圆角矩形。`R` 类型暂不支持 PCB 变更。通用装配按指定直线路径检查。原工作台的 R0.2、R0.3 专用工序求解仍需配套的[案例配置](AssemblyPilot-R03/stage0/cases/)。详见[工作台手册](AssemblyPilot-Desktop/README.md)。
 
 > [!IMPORTANT]
 > R0.2 和 R0.3 均暂缓投板。数字验证采用名义尺寸、刚体和指定直线路径，尚未完成实物装配、通电及联调。内腔估算还需复核线束、公差等实际空间，评审包和简化 STEP 仅供设计核对。
@@ -116,9 +132,9 @@ C2 复验通过后，点右上角 **演示 → 播放安装流程**。17 个动�
 
 以 [R0.3 智能家居面板](AssemblyPilot-R03/) 为首个完整案例。每次修改支架、板卡或紧固件后，都要能复验装配路径，并指出哪些制造资料需要更新。
 
-| 功能 | 0.3 已有能力 | 下一步目标 |
+| 功能 | 0.4 已有能力 | 下一步目标 |
 | --- | --- | --- |
-| **真实嘉立创 EDA 工程接入** | 读取 `.eprj3` 板框、安装孔和位号，关联 BOM 与 STEP，支持示例工程回读。 | 自动解析并关联 PCB、BOM 和 3D 模型，标出缺失模型、位号不匹配和坐标偏差。 |
+| **真实嘉立创 EDA 工程接入** | 读取 `.eprj3` 板框、位号、封装、焊盘与网络，关联 BOM 和 STEP，支持客户端大文件回读。 | 复用重复封装和主板网格，缩短大板首次预览与外壳改版的等待时间。 |
 | **自动装配顺序求解** | 在 R0.2、R0.3 的指定工序和方向下搜索可行顺序，区分换序可解与相互阻挡。 | 支持为新工程指定零件组、安装方向和先后约束，自动规划顺序，无解时指出相互阻挡的步骤。 |
 | **装配碰撞、螺丝工具检查** | 检查零件移动路径和批杆、套筒的进退空间，可调整批杆尺寸复验。 | 根据干涉位置给出改孔、避让或换工具建议，用实测工具尺寸验证修改效果。 |
 | **板壳一致性检查** | 已核对示例板安装孔与支撑位置，可按已知器件高度估算内腔。 | 对照实际壳体模型检查板框、固定柱、屏幕窗口、接口开孔和旋钮轴线，标出偏差与关联位号。 |
@@ -143,7 +159,7 @@ C2 复验通过后，点右上角 **演示 → 播放安装流程**。17 个动�
 | --- | --- |
 | **实时自动报价** | 在可用报价接口支持下，按打样数量和工艺汇总五类成本，显示报价时间与未计价项。 |
 | **全自动结构修改** | 根据干涉位置和设计约束，在工程副本中自动调整工具孔、开槽或局部避让，复验并展示修改前后的差异。 |
-| **全自动生成外壳** | 根据板框、器件高度、接口、紧固点和装配路径生成外壳模型，再检查干涉、工具空间与检修路径。 |
+| **外壳自动设计** | 在现有参数化壳体基础上，自动推断接口朝向、显示窗口、无孔固定方式和装配公差，复核插拔与检修路径。 |
 
 ## 源码与资料
 

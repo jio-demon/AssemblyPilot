@@ -6,13 +6,18 @@ import os
 from pathlib import Path
 import sys
 import time
+import threading
+import queue
 
 from analysis import Inputs, find_project, location, mesh, positive, read, save, scenarios, signature, ROLES
 from review import export, summary, differences
 from assist import design, match_catalog, settings, suggestions
 from delivery import deliver, packages
+from pilot_api import Service
+from pilot_skills import SkillStore
+from pilot_workspace import Workspace
 
-STORE = Path(os.environ["LOCALAPPDATA"])/"AssemblyPilot"
+STORE = Path(os.environ["LOCALAPPDATA"])/"AssemblyPilot-AI-0.4"
 SETTINGS = STORE/"projects.json"
 
 
@@ -43,6 +48,14 @@ class Session:
         self.pending = None
         self.last_stamp = None
         self.last_check = 0
+        self.workspace = None
+        self.service = Service(STORE)
+        self.skills = SkillStore(STORE)
+        self.cancel = threading.Event()
+
+    def cancel_check(self):
+        if self.cancel.is_set():
+            raise ValueError("已停止任务，保留上次完成的版本")
 
     def projects(self):
         recent = list(self.settings)
@@ -84,6 +97,7 @@ class Session:
         self.refresh(force=bool(case))
 
     def refresh(self, force=False):
+        self.workspace = None
         self.ready = False
         emit("busy", text="正在核对工程版本与模型")
         inputs = self.inputs = self.inspect()
@@ -135,7 +149,7 @@ class Session:
         self.ready = True
         self.pending = None
         self.last_stamp = None
-        emit("ready")
+        emit("ready",snapshot=inputs.all_key)
 
     def capture(self, executable):
         from eda import capture
@@ -194,8 +208,45 @@ class Session:
 
     def handle(self, request):
         action = request["action"]
+        if action.startswith("ai"):
+            try:
+                if action=="aiConfig":
+                    self.service.configure(request)
+                    emit("aiInfo",text="配置已清除" if request.get("clear") else "设置已保存，可测试连接")
+                elif action=="aiTest":
+                    reply, mode = self.service.ask('仅返回 JSON 对象 {"summary":"OK"}',"JSON connection test",self.cancel_check)
+                    if not reply.get("summary"):
+                        raise ValueError("模型未返回测试结果")
+                    emit("aiInfo",text=f"连接成功 · {mode} · 工程资料使用文本摘要")
+                elif action=="aiSkillImport":
+                    self.skills.import_folder(Path(request["path"]))
+                elif action=="aiSkillUpdate":
+                    self.skills.update(request["id"],request["enabled"],request["body"])
+                elif action=="aiSkillReset":
+                    self.skills.reset(request["id"])
+                elif action=="aiStart":
+                    if not self.ready or request["snapshot"]!=self.inputs.all_key:
+                        raise ValueError("请等待工程完成读取")
+                    self.check()
+                    if not self.workspace:
+                        self.workspace = Workspace(self,STORE,emit)
+                    self.workspace.last_shown = None
+                    self.workspace.show()
+                elif action!="aiSettings":
+                    if not self.workspace:
+                        raise ValueError("请重新进入 AI 工作台")
+                    self.workspace.handle(request)
+                if action in ("aiSettings","aiStart","aiConfig") or action.startswith("aiSkill"):
+                    emit("aiSettings", config=self.service.public(), skills=self.skills.list())
+            except Exception as error:
+                if self.workspace and action in ("aiRun","aiManual","aiReplace") and self.ready:
+                    self.workspace.show()
+                emit("aiError",text=str(error)[:350] or "任务失败")
+            finally:
+                emit("aiDone")
+            return
         if action == "home":
-            self.project = self.inputs = self.waiting = None
+            self.project = self.inputs = self.waiting = self.workspace = None
             self.projects()
             return
         if action == "open":
@@ -262,32 +313,57 @@ class Session:
 
 
 def main():
-    import ctypes
-    import msvcrt
     STORE.mkdir(parents=True, exist_ok=True)
     descriptor = sys.stdin.fileno()
-    handle = ctypes.c_void_p(msvcrt.get_osfhandle(descriptor))
-    available = ctypes.c_ulong()
-    buffer = b""
-    deadline = time.monotonic()+1.25
+    messages = queue.Queue()
     app = Session()
+    def receive():
+        import ctypes
+        import msvcrt
+        pipe = ctypes.c_void_p(msvcrt.get_osfhandle(descriptor))
+        available = ctypes.c_ulong()
+        buffer = b""
+        active = threading.Event()
+        try:
+            while True:
+                if not ctypes.windll.kernel32.PeekNamedPipe(pipe, None, 0, None, ctypes.byref(available), None):
+                    break
+                if not available.value:
+                    time.sleep(.05)
+                    continue
+                chunk = os.read(descriptor,min(65536,available.value))
+                if not chunk:
+                    break
+                buffer += chunk
+                while b"\n" in buffer:
+                    line, buffer = buffer.split(b"\n",1)
+                    request = json.loads(line)
+                    action = request["action"]
+                    if action in ("aiCancel","home","open","case"):
+                        active.set()
+                        app.cancel.set()
+                    if action=="aiCancel":
+                        continue
+                    active = threading.Event()
+                    messages.put((request,active))
+        finally:
+            active.set()
+            app.cancel.set()
+            messages.put(None)
+    threading.Thread(target=receive,daemon=True).start()
     last_error = ""
     while True:
         try:
-            if b"\n" not in buffer:
-                if not ctypes.windll.kernel32.PeekNamedPipe(handle, None, 0, None, ctypes.byref(available), None):
-                    break
-                if available.value:
-                    buffer += os.read(descriptor, min(65536, available.value))
-                elif time.monotonic() >= deadline:
-                    deadline = time.monotonic()+1.25
-                    app.poll()
-                else:
-                    time.sleep(.06)
+            try:
+                item = messages.get(timeout=1.25)
+            except queue.Empty:
+                app.poll()
                 continue
-            message, buffer = buffer.split(b"\n", 1)
+            if item is None:
+                break
+            request, app.cancel = item
             last_error = ""
-            app.handle(json.loads(message))
+            app.handle(request)
         except Exception as error:
             text = str(error)[:350] or type(error).__name__
             if text != last_error:

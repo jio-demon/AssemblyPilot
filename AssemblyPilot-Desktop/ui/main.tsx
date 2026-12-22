@@ -7,6 +7,8 @@ import {Layers3, FolderOpen, ChevronRight, ChevronDown, Plus, FileBox, CircleChe
 import Viewer, {Parts} from './Viewer'
 import {Design, Manufacturing} from './Engineering'
 import './style.css'
+import Pilot,{ServiceForm} from './Pilot'
+import SkillCenter from './SkillCenter'
 
 const bridge=(window as any).chrome?.webview
 const send=(action:string, args:Record<string,unknown>={})=>bridge?.postMessage({action,...args})
@@ -78,7 +80,7 @@ function Home({projects}:{projects:any[]}){
         <span className="spacer"/><span className="pill">{!item.exists?'重新关联':item.case?'方案 '+item.case:'选择方案'}</span><ChevronRight/></button>)}
       {!projects.length && <div className="empty"><FileBox/><strong>打开第一个工程</strong>选择 .eprj3 文件，并保留相邻的 pcb 和 sch 文件夹。</div>}
     </section>
-    <p className="muted row"><Info/>支持单板矩形 PCB · 关联 STEP 结构件和 CSV / XLSX 物料表</p>
+    <p className="muted row"><Info/>支持单板矩形及圆角矩形 PCB · 关联 STEP 结构件和 CSV / XLSX 物料表</p>
   </div></main>
 }
 
@@ -196,6 +198,15 @@ function Inspection({state,locate,onPick,selected,showCase,locateHit}:any) {
 }
 
 function App(){
+  const [ai,setAi]=useState<any>(null)
+  const [aiModels,setAiModels]=useState<Parts>({})
+  const [baseline,setBaseline]=useState<Parts>({})
+  const [config,setConfig]=useState<any>(null)
+  const [skills,setSkills]=useState<any[]>([])
+  const [progress,setProgress]=useState('')
+  const [message,setMessage]=useState('')
+  const [canStop,setCanStop]=useState(false)
+  const [pilot,setPilot]=useState(false)
   const [projects,setProjects]=useState<any[]>([])
   const [state,setState]=useState<any>(null)
   const [parts,setParts]=useState<Parts>({})
@@ -216,14 +227,34 @@ function App(){
   const pending=useRef<Parts>({})
   const last=useRef('')
   const clearView=()=>{setExploded(false);setSelected('');setHidden(hiddenDefault);setFocus(0);setHit(null)}
-  const home=()=>{setState(null);setPresent(false);setModal('');setError('');setBusy('');last.current='';send('home')}
+  const home=()=>{setState(null);setAi(null);setPilot(false);setPresent(false);setModal('');setError('');setBusy('');last.current='';send('home')}
+  const sendAI=(action:string,args:any={})=>{
+    if(!action.startsWith('ai')){send(action,args);return}
+    setProgress('正在处理…');setMessage('');setSaved('')
+    setCanStop(['aiTest','aiRun','aiManual','aiReplace'].includes(action))
+    send(action,{...args,token:ai?.token})
+  }
+  const aiModal=(name:string)=>{setMessage('');setModal(name);sendAI('aiSettings')}
   useEffect(()=>{
     if (!bridge) {setError('请从 AssemblyPilot.exe 打开本地工作台');return}
+    let openAI=false
+    let modelId=''
     const listener=({data:event}:any)=>{
       switch(event.kind){
+        case 'aiSettings':setConfig(event.config);setSkills(event.skills);break
+        case 'aiProgress':setProgress(event.text);break
+        case 'aiInfo':case 'aiError':setMessage(event.text);break
+        case 'aiDone':setProgress('');setCanStop(false);break
+        case 'aiState':
+          if(modelId!==event.record.id){setAiModels({});setBaseline({});modelId=event.record.id}
+          setAi(event);setPilot(true);break
+        case 'aiBaseline':if(event.id===modelId)setBaseline(old=>({...old,[event.role]:event.parts}));break
+        case 'aiMesh':if(event.id===modelId)setAiModels(old=>({...old,[event.role]:event.parts}));break
         case 'projects':setProjects(event.items);break
         case 'busy':setBusy(event.text);setError('');setSaved('');setStale(true);break
         case 'state':{
+          setAi(null);setAiModels({});setBaseline({});setPilot(false);modelId='';setMessage('')
+          openAI=!event.data.cases.length
           const project=event.data.project
           if(last.current!==project) {
             setTab('检查');clearView()
@@ -235,9 +266,11 @@ function App(){
           setBusy('正在载入三维零件');break
         }
         case 'mesh':pending.current[event.role]=event.parts;break
-        case 'ready':setParts({...pending.current});setBusy('');setStale(false);break
+        case 'ready':setParts({...pending.current});setBusy('');setStale(false)
+          if(openAI){openAI=false;send('aiStart',{snapshot:event.snapshot})}
+          break
         case 'waiting':setBusy('');setStale(false);setError(event.text);break
-        case 'offline':case 'error':setBusy('');setError(event.text);setStale(event.kind==='offline'||!!event.stale);break
+        case 'offline':case 'error':setProgress('');setBusy('');setError(event.text);setStale(event.kind==='offline'||!!event.stale);break
         case 'warning':setError(event.text);break
         case 'saved':setSaved(event.text);setError('');break
       }
@@ -267,14 +300,20 @@ function App(){
       <Brand/><span className="divider"/>
       {state?<><button className="nav" onClick={home} title="返回本地工程"><ArrowLeft/>工程</button><ChevronRight className="dim"/>
       <strong>{data.name}</strong><span className="version">{data.revision}</span>
-      <button className="nav scheme" disabled={!!busy||!data.cases.length} onClick={()=>setModal('方案')}>方案 {data.case||'未选择'}<ChevronDown/></button></>:<span className="subtitle">智能整机装配与制造助手</span>}
+      {!pilot&&<button className="nav scheme" disabled={!!busy||!data.cases.length} onClick={()=>setModal('方案')}>方案 {data.case||'未选择'}<ChevronDown/></button>}</>:<span className="subtitle">智能整机装配与制造助手</span>}
       <span className="spacer"/>
-      {state && <><span className="holdTag">{data.whole&&!stale?<><CircleCheck/>整机已放行</>:<><TriangleAlert/>整机未放行</>}</span>
+      <button className="nav aiLaunch" disabled={!!progress||!!busy} onClick={()=>aiModal('AI 服务')}>AI 服务</button>
+      <button className="nav" disabled={!!progress||!!busy} onClick={()=>aiModal('Skill 中心')}>Skill 中心</button>
+      {state&&<button className="nav scheme" disabled={!!progress||!!busy||stale} onClick={()=>{
+        if(pilot){setPilot(false);setMessage('')}else sendAI('aiStart',{snapshot:data.snapshot})
+      }}>{pilot?'原工作台':'AI 工作台'}</button>}
+      {state && !pilot && <><span className="holdTag">{data.whole&&!stale?<><CircleCheck/>整机已放行</>:<><TriangleAlert/>整机未放行</>}</span>
       <button className="nav" onClick={()=>setPresent(!present)} title={present?'退出演示':'演示视图'}>{present?<Minimize2/>:<Expand/>}<span>{present?'退出':'演示'}</span></button>
       <button className="primary" disabled={!!busy||stale} onClick={()=>setModal('导出')}><Download/>导出评审包</button></>}
-      {!state && <small className="version">桌面试用版　0.3</small>}
+      {!state && <small className="version">桌面试用版　0.4</small>}
     </header>
-    {!state?<Home projects={projects}/>:<main className={'work '+(present?'present ':'')+(!tree?'compact':'')}>
+    {!state?<Home projects={projects}/>:pilot&&ai?<Pilot key={data.snapshot} {...{state,ai,parts,config,skills,message,baseline}} models={aiModels}
+      send={sendAI} busy={progress||busy||(stale?'资料已变更，请重新打开工程':'')} settings={()=>aiModal('AI 服务')} stop={canStop?()=>send('aiCancel'):null}/>:<main className={'work '+(present?'present ':'')+(!tree?'compact':'')}>
       <section className="tree">
         <div className="row sectionTitle"><h3>装配结构</h3><span className="spacer"/><button className="bare" title="收起零件树" onClick={()=>setTree(false)}><PanelLeft/></button></div>
         <div className="assembly row"><Box/><strong>{data.name}</strong></div>
@@ -317,6 +356,12 @@ function App(){
       <footer className="row"><span className={'dot '+(stale?'pending':'')}/>{stale?'待复验':'自动监测中'}<span className="line"/>{data.drc===true?'PCB DRC 通过':data.drc===false?'PCB DRC 未通过':'EDA 回读待更新'}
         <span className="spacer"/><span className="hint">左键旋转　·　右键平移　·　滚轮缩放</span><span className="line"/>{current.origin}</footer>
     </main>}
+    {(modal==='AI 服务'||modal==='Skill 中心')&&<Dialog title={modal} close={()=>{close();setMessage('')}}>
+      {modal==='AI 服务'?<ServiceForm key={JSON.stringify(config)} config={config} send={sendAI} busy={!!progress}/>:<SkillCenter skills={skills} send={sendAI}/>}
+      {(progress||message)&&<div className="aiStatus" role="status">{progress||message}{canStop&&<button onClick={()=>send('aiCancel')}>停止</button>}</div>}
+    </Dialog>}
+    {!modal&&!pilot&&progress&&<div className="toast row" role="status"><RefreshCw className="spin"/>{progress}</div>}
+    {!modal&&!pilot&&!progress&&message&&<div className="toast warn row">{message}<button className="bare" onClick={()=>setMessage('')}><X/></button></div>}
     {(busy||error||saved) && <div className={'toast row '+(error?'warn':'')} role="status">
       {error?<TriangleAlert/>:busy?<RefreshCw className="spin"/>:<CircleCheck/>}
       <span>{error||busy||'已导出至 '+saved}</span>

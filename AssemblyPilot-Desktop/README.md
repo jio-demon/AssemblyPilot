@@ -1,8 +1,10 @@
-# AssemblyPilot 0.3 · Windows 装配与制造工作台
+# AssemblyPilot AI 0.4 · Windows 装配与制造工作台
 
 ## 第一次使用
 
-当前工作区的 0.3 版在 `AssemblyPilot-Desktop\dist-0.3\AssemblyPilot.exe`。请先退出旧版，保留整个程序目录。也可以运行 `AssemblyPilot-0.3-Setup-x64.exe` 安装到当前用户的程序目录。程序使用 Windows x64、.NET Framework 4.8、Microsoft Edge WebView2 Runtime，几何计算及表格依赖已随包提供。安装包为未签名试用构建。
+工作区版在 `AssemblyPilot-Desktop\dist-0.4\AssemblyPilot.exe`，请保留整个程序目录。也可运行 `AssemblyPilot-0.4-Setup-x64.exe` 并行安装到当前用户的独立目录。程序使用 Windows x64、.NET Framework 4.8、Microsoft Edge WebView2 Runtime，几何计算及表格依赖随包提供。安装包为未签名试用构建。操作步骤见 [AI 工作台](AI工作台.md)，改编来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+普通单板工程进入 AI 工作台。导入、查看、回放和本地建模无需调用服务。示例工程位于仓库 `KeyMini/KeyMini.eprj3`，请保留完整目录。旧方案可通过顶栏切换工作台。以下 R0.2、R0.3 案例说明适用于原工作台。
 
 工作区版自动发现旁边的两个终端工程。安装版首次使用可点“选择文件夹”，选择 `AssemblyPilot-R02` 或 `AssemblyPilot-R03`。也可通过“打开 EDA 工程”选择 `stage0\PanelR03\PanelR03.eprj3`。请保留同级 `pcb`、`sch` 目录以及整套工程相对位置。安装包不含个人工程。
 
@@ -51,9 +53,9 @@
 
 - 支持终端 R0.2、R0.3 的指定工序、水平板、简化刚体和直线运动。其他单板矩形 `.eprj3` 可尝试读取板框、安装孔和位号，关联已对齐的 STEP 预览。整机求解需要匹配的 `stage0/cases`、模型命名、安装方向与工序配置。仅有板卡时不会给出整机通过结论。
 - 打开已有工程会核对输入摘要。界面区分已有报告、复验缓存和本次复验。运行期间监测所选输入，短时间连续保存合并处理。只变更物料表时保留有效几何结果。装配几何变化会重新计算该装配方案，未建立任意项目的逐零件依赖图。右上方导出前再次比对当前输入。
-- EDA 工程变更导致原回读失效时，通过“资料 → EDA 回读”选择受信任的嘉立创 EDA 专业版 `lceda-pro.exe`。沿用工程的本地或半离线模式和 Panel 板名限制。在独立副本中工作，已有会话忙时等待空闲。返回首页可停止等待。普通复验不需要启动客户端。
+- EDA 工程变更导致原回读失效时，通过“资料 → EDA 回读”选择受信任的嘉立创 EDA 专业版 `lceda-pro.exe`。沿用工程的本地或半离线模式，按板卡 UUID 和工程索引中的名称定位目标。在独立副本中工作，已有会话忙时等待空闲。返回首页可停止等待。普通复验不需要启动客户端。
 - 单侧余量按同轴截面估算。分解视图、工具示意和碰撞包围盒供定位，求解使用原始几何和工程约束。真实装配、公差、天线、供电及 HA 联调仍须实物验证。两版均未放行制造。评审包无生产用 CAM 或采购下单文件。
-- 程序数据位于 `%LOCALAPPDATA%\AssemblyPilot`，含本地路径、配置、几何缓存、历史及回读副本。可从 Windows 已安装应用卸载，保留工程、用户数据和导出的评审包。退出程序再重新安装或升级。安装目录中的程序文件请勿作工程保存位置。
+- 0.4 程序数据位于 `%LOCALAPPDATA%\AssemblyPilot-AI-0.4`，含本地路径、配置、几何缓存、历史及回读副本。0.3 的原数据保持独立。可从 Windows 已安装应用卸载，保留工程、用户数据和导出的评审包。退出程序再重新安装或升级。安装目录中的程序文件请勿作工程保存位置。
 
 ## 开发与核验
 
@@ -61,9 +63,10 @@
 
 ```powershell
 ./build.ps1 -Runtime -SideBySide
-./dist-0.3/runtime/python.exe -B -X utf8 validate.py
-./dist-0.3/runtime/python.exe -B -X utf8 check-flow.py
-./dist-0.3/runtime/python.exe -B -X utf8 check-delivery.py
+./dist-0.4/runtime/python.exe -B -X utf8 validate.py
+./dist-0.4/runtime/python.exe -B -X utf8 check-flow.py
+./dist-0.4/runtime/python.exe -B -X utf8 check-delivery.py
+./dist-0.4/runtime/python.exe -B -X utf8 check-ai.py
 node check-scene.cjs "$env:LOCALAPPDATA/AssemblyPilot/meshes"
 ./check-ui.ps1 -SideBySide
 ./build.ps1 -Installer -SideBySide

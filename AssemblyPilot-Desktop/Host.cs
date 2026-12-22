@@ -13,7 +13,7 @@ partial class Pilot : Form
 {
     const string Page = "https://pilot.local/index.html";
     readonly string root = AppDomain.CurrentDomain.BaseDirectory;
-    readonly string store = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "AssemblyPilot");
+    readonly string store = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "AssemblyPilot-AI-0.4");
     readonly JavaScriptSerializer json = new JavaScriptSerializer();
     readonly WebView2 view = new WebView2();
     Process worker;
@@ -28,7 +28,7 @@ partial class Pilot : Form
 #if UI_CHECK
         using (var mutex = new System.Threading.Mutex(false, @"Local\AssemblyPilot-UI-check"))
 #else
-        using (var mutex = new System.Threading.Mutex(false, @"Local\AssemblyPilot-Desktop-v1"))
+        using (var mutex = new System.Threading.Mutex(false, @"Local\AssemblyPilot-Desktop-AI-04"))
 #endif
         {
             if (!mutex.WaitOne(0)) {
@@ -76,6 +76,8 @@ partial class Pilot : Form
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.AreHostObjectsAllowed = false;
+            core.Settings.IsPasswordAutosaveEnabled = false;
+            core.Settings.IsGeneralAutofillEnabled = false;
             core.NavigationStarting += (source, nav) => { nav.Cancel = nav.Uri != Page; };
             core.NewWindowRequested += (source, window) => { window.Handled = true; };
             core.WebMessageReceived += Receive;
@@ -145,12 +147,26 @@ partial class Pilot : Form
             var request = json.Deserialize<Dictionary<string, object>>(args.WebMessageAsJson);
             var action = (string)request["action"];
             var filters = new Dictionary<string,string> {
+                {"aiReplace", "位号 STEP 模型|*.step;*.stp"},
                 {"pick", "嘉立创 EDA 工程|*.eprj3"}, {"model", "STEP 三维模型|*.step;*.stp"},
                 {"bom", "物料表|*.xlsx;*.csv"}, {"capture", "嘉立创 EDA 客户端|lceda-pro.exe"}
             };
-            if (filters.ContainsKey(action)) {
+            if (action == "aiApply" || action == "aiSkillImport") {
+                if (action == "aiApply") {
+                    if ((bool)request["client"]) {
+                        using (var picker = new OpenFileDialog { Filter=filters["capture"], RestoreDirectory=true }) {
+                            if (picker.ShowDialog(this) != DialogResult.OK) { Notify("aiDone",""); return; }
+                            request["clientPath"] = picker.FileName;
+                        }
+                    }
+                }
+                using (var picker = new FolderBrowserDialog { Description=action=="aiApply"?"选择原工程之外的保存位置，将新建评审副本目录":"选择含 SKILL.md 的技能目录" }) {
+                    if (picker.ShowDialog(this) != DialogResult.OK) { Notify("aiDone",""); return; }
+                    request["path"] = action=="aiApply" ? Path.Combine(picker.SelectedPath,"PCB-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")) : picker.SelectedPath;
+                }
+            } else if (filters.ContainsKey(action)) {
                 using (var picker = new OpenFileDialog { Filter=filters[action], RestoreDirectory=true }) {
-                    if (picker.ShowDialog(this) != DialogResult.OK) return;
+                    if (picker.ShowDialog(this) != DialogResult.OK) { if(action=="aiReplace") Notify("aiDone",""); return; }
                     request["path"] = picker.FileName;
                     if (action == "pick") request["action"] = "open";
                 }
@@ -160,7 +176,7 @@ partial class Pilot : Form
                     request["path"] = picker.SelectedPath;
                     request["action"] = "open";
                 }
-            } else if (action == "export") {
+            } else if (action == "export" || action == "aiExport") {
                 using (var picker = new SaveFileDialog { Filter="AssemblyPilot 资料包|*.zip", RestoreDirectory=true }) {
                     var name = (string)request["name"];
                     var kind = request.ContainsKey("kind") ? (string)request["kind"] : "review";
@@ -169,7 +185,7 @@ partial class Pilot : Form
                     name += "-"+label;
                     foreach (var item in Path.GetInvalidFileNameChars()) name = name.Replace(item, '_');
                     picker.FileName = name+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".zip";
-                    if (picker.ShowDialog(this) != DialogResult.OK) return;
+                    if (picker.ShowDialog(this) != DialogResult.OK) { if(action=="aiExport") Notify("aiDone",""); return; }
                     request["path"] = picker.FileName;
                 }
             }

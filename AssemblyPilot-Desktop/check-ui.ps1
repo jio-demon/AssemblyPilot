@@ -1,6 +1,6 @@
 param([switch]$SideBySide)
 $ErrorActionPreference='Stop'
-$target = if ($SideBySide) { 'dist-0.3' } else { 'dist' }
+$target = if ($SideBySide) { 'dist-0.4' } else { 'dist' }
 Set-Location -LiteralPath $PSScriptRoot
 $profileDir = Join-Path $PSScriptRoot ('.checks/ui-'+[DateTime]::Now.ToString('HHmmss'))
 New-Item -ItemType Directory -Path $profileDir | Out-Null
@@ -10,5 +10,5 @@ $app = Start-Process -FilePath "$PSScriptRoot/$target/PilotTest.exe" -WindowStyl
 Write-Output $profileDir
 $app.WaitForExit()
 Remove-Item -LiteralPath "$PSScriptRoot/$target/PilotTest.exe"
-if ($app.ExitCode) {Get-Content -LiteralPath "$profileDir/AssemblyPilot/failure.txt"; throw "WebView2 smoke test"}
-Get-Content -LiteralPath "$profileDir/AssemblyPilot/ok.txt"
+if ($app.ExitCode) {Get-Content -LiteralPath "$profileDir/AssemblyPilot-AI-0.4/failure.txt"; throw "WebView2 smoke test"}
+Get-Content -LiteralPath "$profileDir/AssemblyPilot-AI-0.4/ok.txt"

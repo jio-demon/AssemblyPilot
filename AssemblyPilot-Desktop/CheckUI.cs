@@ -55,13 +55,32 @@ partial class Pilot
         await Preview("packages");
         await view.ExecuteScriptAsync("document.querySelector('header .primary').click()");
         await Expect("document.querySelector('dialog') && document.body.innerText.includes('仅供评审')");
-        File.WriteAllText(Path.Combine(store,"ok.txt"),"tutorial / H3 / C / C2 / motion / pause / next / 1.3 mm / comparison / design / hardware / packages / export dialog / fallback");
+        await view.ExecuteScriptAsync("document.querySelector('dialog .bare').click()");
+        await view.ExecuteScriptAsync("document.querySelector('.aiLaunch').click()");
+        await Expect("document.querySelector('.aiConfig input[type=password]')");
+        await view.ExecuteScriptAsync("document.querySelector('dialog .bare').click()");
+        await view.ExecuteScriptAsync("Array.from(document.querySelectorAll('header button')).find(item=>item.innerText==='Skill 中心').click()");
+        await Expect("document.querySelectorAll('.aps-list button').length===8");
+        await view.ExecuteScriptAsync("document.querySelector('dialog .bare').click()");
+        string project = Path.GetFullPath(Path.Combine(root,@"..\..\KeyMini\KeyMini.eprj3"));
+        await view.ExecuteScriptAsync("chrome.webview.postMessage({action:'open',path:"+json.Serialize(project)+"})");
+        await Expect("document.querySelector('.aiDesk .fallback') && document.querySelectorAll('.aiTasks button:disabled').length===8");
+        await view.ExecuteScriptAsync("Array.from(document.querySelectorAll('.aiTasks button')).find(item=>item.innerText==='本地整机').click()");
+        await Expect("document.querySelector('.aiAccept .primary:enabled') && document.body.innerText.includes('key_SW1') && document.querySelector('.treeFoot button').offsetHeight>0");
+        await Preview("ai-workbench");
+        await view.ExecuteScriptAsync("document.querySelector('.aiAccept .primary').click()");
+        await Expect("!document.querySelector('.aiAccept') && document.querySelector('.aiCaption button')");
+        await view.ExecuteScriptAsync("document.querySelector('.aiCaption button').click()");
+        await Expect("document.querySelector('.aiCaption input')?.valueAsNumber>150");
+        await view.ExecuteScriptAsync("document.querySelector('[title=结束回放]').click();document.querySelectorAll('.aiDesk nav button')[3].click()");
+        await Expect("document.querySelector('.aiIssue') && document.body.innerText.includes('本地参数调整')");
+        File.WriteAllText(Path.Combine(store,"ok.txt"),"tutorial / H3 / C / C2 / motion / pause / next / 1.3 mm / comparison / design / hardware / packages / export dialog / fallback / AI settings / skills / KeyMini / assembly / accept / playback / history");
         Close();
     }
 
     async Task Expect(string test)
     {
-        for (int attempt=0; attempt<180; attempt++) {
+        for (int attempt=0; attempt<600; attempt++) {
             await Task.Delay(200);
             if (await view.ExecuteScriptAsync("Boolean("+test+")") == "true") return;
         }

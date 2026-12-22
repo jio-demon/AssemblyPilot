@@ -1,8 +1,8 @@
 Unicode true
 !include MUI2.nsh
-Name "AssemblyPilot"
-OutFile "AssemblyPilot-0.3-Setup-x64.exe"
-InstallDir "$LOCALAPPDATA\Programs\AssemblyPilot"
+Name "AssemblyPilot AI 0.4"
+OutFile "AssemblyPilot-0.4-Setup-x64.exe"
+InstallDir "$LOCALAPPDATA\Programs\AssemblyPilot-AI-0.4"
 RequestExecutionLevel user
 SetCompressor zlib
 Icon "pilot.ico"
@@ -16,21 +16,21 @@ UninstallIcon "pilot.ico"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "SimpChinese"
-!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AssemblyPilot"
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AssemblyPilot-AI-0.4"
 Section
     SetOutPath "$INSTDIR"
     File /r "${TARGET}\*"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
-    CreateShortcut "$DESKTOP\AssemblyPilot.lnk" "$INSTDIR\AssemblyPilot.exe"
-    CreateShortcut "$SMPROGRAMS\AssemblyPilot.lnk" "$INSTDIR\AssemblyPilot.exe"
-    WriteRegStr HKCU "${KEY}" "DisplayName" "AssemblyPilot"
-    WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.3.0"
+    CreateShortcut "$DESKTOP\AssemblyPilot AI 0.4.lnk" "$INSTDIR\AssemblyPilot.exe"
+    CreateShortcut "$SMPROGRAMS\AssemblyPilot AI 0.4.lnk" "$INSTDIR\AssemblyPilot.exe"
+    WriteRegStr HKCU "${KEY}" "DisplayName" "AssemblyPilot AI"
+    WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.4.0"
     WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\AssemblyPilot.exe"
     WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"
-    Delete "$DESKTOP\AssemblyPilot.lnk"
-    Delete "$SMPROGRAMS\AssemblyPilot.lnk"
+    Delete "$DESKTOP\AssemblyPilot AI 0.4.lnk"
+    Delete "$SMPROGRAMS\AssemblyPilot AI 0.4.lnk"
     DeleteRegKey HKCU "${KEY}"
     !include "vendor\remove-files.nsh"
     Delete "$INSTDIR\Uninstall.exe"

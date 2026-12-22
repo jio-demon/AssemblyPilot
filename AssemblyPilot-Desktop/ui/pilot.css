@@ -1,0 +1,41 @@
+.aiDesk.work{grid-template-columns:clamp(178px,17vw,250px) minmax(0,1fr) clamp(322px,27vw,410px)}
+.aiDesk .treeFoot{padding:12px}
+.aiDesk .aiSearch{padding:8px 10px 0}
+.aiDesk .aiSearch input{width:100%;padding:6px 8px;font-size:13px}
+.aiDesk .treeFoot .row{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.aiDesk .treeFoot .mini{padding:3px 5px}
+.aiDesk .boardMap{height:57%;top:13%}
+.aiDesk .pane{scrollbar-gutter:stable}
+.aiDesk .pane textarea{display:block}
+.aiDesk .aiIntro{font-size:12px;line-height:1.5}
+.aiDesk .aiTasks button:disabled{color:#536a86;opacity:.72}
+.aiDesk .aiTools{border:1px solid #dce5f0;padding:6px 10px;border-radius:8px;margin:6px 0}
+.aiDesk fieldset{border:0;padding:0;margin:0;min-width:0}
+.aiDesk .aiGroup{padding:12px 6px 4px;font-weight:600;color:#42556c}
+.aiDesk .aiPart{display:flex;width:100%;padding:5px 8px 5px 16px;justify-content:flex-start;border:0;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+.aiDesk .aiPart small{color:#975916;flex:none}
+.aiDesk .aiCaption{position:absolute;left:16px;bottom:15px;max-width:calc(100% - 32px);background:#fffffff2;border:1px solid var(--stroke);border-radius:10px;padding:10px 14px;box-shadow:0 5px 15px #24344e0a}
+.aiDesk .aiCaption small,.aiDesk label,.aiDesk .aiAnswer small{display:block;margin:4px 0}
+.aiDesk .aiCaption input{padding:0}
+.aiDesk input[type=checkbox]{width:auto;accent-color:var(--blue)}
+.aiDesk .aiField label{width:84px;flex:none}
+.aiDesk .aiField input{padding:5px 9px;margin:2px 0}
+.aiDesk textarea{width:100%;font:inherit;line-height:1.65;border:1px solid #c4d4eb;border-radius:9px;padding:10px;resize:vertical;margin:10px 0 0}
+.aiDesk textarea:focus{outline:2px solid #578bfe}
+.aiTasks{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:8px 0}
+.aiTasks button{padding:7px;color:#1b54ae;background:#f6f9ff;border-color:#d9e5fe}
+.aiTasks button:hover:enabled{background:#e1edff}
+.aiDesk .aiAnswer,.aiDesk .aiIssue{padding:10px 12px;margin-top:9px;background:#f3f6fa;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.aiDesk .aiIssue{display:block;width:100%;text-align:left;line-height:1.8}
+.aiDesk .aiIssue:hover,.aiDesk .aiIssue.active{border-color:var(--blue)}
+.aiDesk pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.aiDesk .aiAccept,.aiStatus{background:#edf4ff;padding:10px 16px;font-size:13px;color:#2154a0;overflow-wrap:anywhere}
+.aiStatus{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff5e8;color:#7f4516;max-height:145px;overflow:auto}
+.aiDesk .tabs button{flex:1;padding-inline:4px}
+.aiConfig label{display:block;margin-top:12px;font-weight:600}
+.aiConfig input,.aiConfig select{font-weight:400}
+dialog:has(.ap-skills){width:min(1000px,94vw)}
+dialog .ap-skills{height:min(62vh,560px)}
+@media(max-width:1150px){header.row:has(.aiLaunch){gap:5px;padding-inline:10px}header:has(.aiLaunch) .holdTag,header:has(.aiLaunch) .version{display:none}.aiDesk .viewtools{left:50%;max-width:95%;flex-wrap:wrap}.aiDesk .viewtools button{padding-inline:4px}}
+@media(max-height:660px){.aiDesk .tabs,.aiDesk .tree .sectionTitle{height:40px}.aiDesk .aiAccept{padding:6px 12px}.aiDesk .aiCaption{bottom:8px;left:8px;padding:6px 10px}.aiDesk .pane textarea{margin-top:6px}.aiDesk .aiTasks{gap:4px}.aiDesk .aiTasks button{padding:4px}.aiDesk .aiGroup{padding-top:6px}.aiDesk .aiPart{padding-block:3px}}
+@media(max-width:900px){.aiDesk .aiAccept .row,.aiConfig .row{flex-wrap:wrap}.aiDesk .run button{font-size:12px;padding-inline:4px}.aiDesk .treeFoot{padding-inline:5px}.aiDesk .aiField label{width:60px}}

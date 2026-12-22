@@ -207,6 +207,7 @@ def match_catalog(file, plan):
 
 def write_reference(archive, data):
     import ezdxf
+    from board_model import board_blank
     from build123d import Box, Cylinder, Pos, export_step
     plan = data["design"]
     board = data["board"]
@@ -214,18 +215,26 @@ def write_reference(archive, data):
     space = document.modelspace()
     for layer, color in [("PCB", 3), ("HOLES", 1), ("CAVITY", 5), ("TOOL", 2), ("HEIGHT", 6)]:
         document.layers.add(layer, color=color)
-    space.add_lwpolyline(board["outline"][:-1], close=True, dxfattribs={"layer":"PCB"})
+    corner = board.get("cornerRadius", 0)
+    if corner:
+        left, back = map(min, zip(*board["outline"]))
+        right, front = map(max, zip(*board["outline"]))
+        bulge = math.tan(math.pi/8)
+        edges = [(left+corner,back,0), (right-corner,back,bulge), (right,back+corner,0),
+                 (right,front-corner,bulge), (right-corner,front,0), (left+corner,front,bulge),
+                 (left,front-corner,0), (left,back+corner,bulge)]
+        space.add_lwpolyline(edges, format="xyb", close=True, dxfattribs={"layer":"PCB"})
+    else:
+        space.add_lwpolyline(board["outline"][:-1], close=True, dxfattribs={"layer":"PCB"})
     left, back, right, front = plan["cavity"]
     space.add_lwpolyline([(left,back),(right,back),(right,front),(left,front)], close=True, dxfattribs={"layer":"CAVITY"})
     if plan["access"]:
         space.add_circle(data["axes"]["H3"], plan["access"]/2, dxfattribs={"layer":"TOOL"})
     for ref, item in plan["heights"].items():
         space.add_text(f'{ref} {item["height"]:g}', height=1, dxfattribs={"layer":"HEIGHT"}).set_placement(item["xy"])
-    width, length = board["size"]
     thickness = board["thickness"]
-    origin = list(map(min, zip(*board["outline"])))
     bottom = plan["config"]["support"]
-    shape = Pos(origin[0]+width/2, origin[1]+length/2, bottom+thickness/2)*Box(width,length,thickness)
+    shape = board_blank(board, bottom)
     for hole in plan["holes"]:
         radius = hole["diameter"]/2
         space.add_circle(hole["xy"], radius, dxfattribs={"layer":"HOLES"})

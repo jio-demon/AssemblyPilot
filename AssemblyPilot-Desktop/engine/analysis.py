@@ -89,6 +89,7 @@ def parse_table(rows):
         code = column("编码$|料号$|商品编号$|^sku$|lcsc|立创编号")
         model = column("型号$|^规格$|^model$|^part$|^value$")
         quantity = column("单套用量|每机|^qty$|^quantity$|^数量$")
+        remark = column("备注|note|comment")
         if ref is None or (model is None and code is None):
             continue
         def text(record, pos):
@@ -105,7 +106,7 @@ def parse_table(rows):
                     refs.extend(span[1]+str(num) for num in range(int(span[2]),int(span[3])+1))
                 elif token:
                     refs.append(token)
-            items.append(dict(ref=name, refs=refs, sku=text(row,code), model=text(row,model), qty=text(row,quantity)))
+            items.append(dict(ref=name, refs=refs, sku=text(row,code), model=text(row,model), qty=text(row,quantity), note=text(row,remark)))
         return items
     return []
 
@@ -134,6 +135,11 @@ class Inputs:
                 raise ValueError("装配文件必须是工程目录内的 STEP，外部零件请手动关联")
             self.files[role] = file
         self.options = config.get("overrides", {}).get(self.case, {})
+        if not self.spec:
+            candidates = [file for file in self.root.glob("*") if file.suffix.lower() in (".step",".stp")
+                          and file.stem.lower() in (project.stem.lower(),project.stem.lower()+"-pcba")]
+            if len(candidates) == 1:
+                self.files["pcba"] = candidates[0]
         for role, value in self.options.get("files", {}).items():
             self.files[role] = Path(value)
         self.sources = source_files(project)
@@ -153,7 +159,10 @@ class Inputs:
                          geometry=self.hashes, capture=fingerprint(self.capture/"capture.json"),
                          manual=self.manual, tool=self.tool)
         self.key = signature(self.deps)
-        candidates = sorted((self.root/"BOM").glob("*.csv"))
+        candidates = sorted((self.root/"BOM").glob("*.csv")) or sorted((self.root/"BOM").glob("*.xlsx"))
+        if not candidates and not self.spec:
+            candidates = [file for file in self.root.glob("*") if file.suffix.lower() in (".csv",".xlsx")
+                          and ("bom" in file.stem.lower() or "物料" in file.stem)]
         self.bom = Path(config["bom"]) if config.get("bom") else candidates[0] if len(candidates) == 1 else None
         self.report = self.reports/(self.case+".json")
         self.catalog = self.root/"Manufacturing/FA/catalog.csv"
@@ -208,7 +217,7 @@ class Inputs:
         if not (self.project.parent/"sch").is_dir():
             notes.append("未找到同级 sch 原理图目录")
         if not self.spec:
-            notes.append("尚未关联装配方案，当前仅提供板卡与模型预览")
+            notes.append("尚未关联装配方案，可进入 AI 工作台生成评审模型")
         if len(self.manual) != len(self.options.get("heights", {})):
             notes.append("工程或主板模型已变化，原有高度记录需重新确认")
         for role, value in self.hashes.items():
@@ -283,18 +292,19 @@ def calculate(file, capture, config=None, diameter=None):
     return info
 
 
-def mesh(path, sha, store):
+def mesh(path, sha, store, loaded=None, check_cancel=lambda: None):
     cache = store/"meshes"/(sha+"-2.json")
     if cache.is_file():
         return read(cache)
     from intake import load_step
     import numpy as np
     from OCP.BRepMesh import BRepMesh_IncrementalMesh
-    shape = load_step(path, sha)
+    shape = loaded if loaded is not None else load_step(path, sha)
     result = []
     def encode(array, dtype):
         return base64.b64encode(np.asarray(array, dtype=dtype).tobytes()).decode("ascii")
     for part in shape.children or [shape]:
+        check_cancel()
         BRepMesh_IncrementalMesh(part.wrapped, .035, False, .24, False)
         points, faces = part.tessellate(.04, .24)
         if not points or not faces:
