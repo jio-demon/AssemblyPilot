@@ -8,9 +8,7 @@ node_modules/
 *.exe
 *.log
 ~$*
-/预研/cli-test/app/
-/预研/cli-test/inno/
-/预研/装配调研/upstream/
+/预研/
 /jlc-assistant/
 /JLCPcAssit_setup_*/
 /AssemblyPilot-*.zip
