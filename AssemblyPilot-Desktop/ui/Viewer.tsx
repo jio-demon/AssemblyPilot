@@ -8,7 +8,7 @@ import {Frame,group,displacement} from './motion'
 export type MeshData = {positions:string,triangles:string,label:string}
 export type Parts = Record<string, MeshData[]>
 const colors:Record<string,number> = {
-  supports:0xe0a749,fasteners:0x8798ac,brackets:0x4478bd,lid:0xd3e2f5,knobs:0x263953,nuts:0xe0a749,
+  mechanical:0x95b5ce,supports:0xe0a749,fasteners:0x8798ac,brackets:0x4478bd,lid:0xd3e2f5,knobs:0x263953,nuts:0xe0a749,
   base:0xb8c7d9, sleeves:0xe0a749, bolts:0x8798ac, tft:0x173346, cover:0xe0e7f0,
   controls:0x334258, carrier:0x4478bd, tool:0x268fff
 }
@@ -27,7 +27,9 @@ function surface(role:string, label:string) {
 
 function decode(value:string) {
   const bytes=atob(value)
-  return Uint8Array.from(bytes, item=>item.charCodeAt(0)).buffer
+  const data=new Uint8Array(bytes.length)
+  for(let index=0;index<bytes.length;index++)data[index]=bytes.charCodeAt(index)
+  return data.buffer
 }
 
 function dispose(group:THREE.Object3D) {
@@ -122,6 +124,7 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
   let frame=0
   let initial=true
   let lastKey=''
+  let previousBoard:MeshData[]|undefined
   let lost=false
   let playback=false
   let lastTool=''
@@ -172,30 +175,42 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
     const pointer=new THREE.Vector2((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2)
     const ray=new THREE.Raycaster()
     ray.setFromCamera(pointer,camera)
-    const hit=ray.intersectObjects(rig.children.filter(part=>part.visible),false)[0]?.object
+    const hit=ray.intersectObjects(rig.children.filter(part=>part.visible),false)
+      .find(entry=>renderer.clippingPlanes.every(plane=>plane.distanceToPoint(entry.point)>=0))?.object
     if(hit) select(hit.userData.role,hit.name)
   }
   const update=(props:ViewerProps)=>{
     if(playback)return
     const {data,parts,selected,hidden,exploded,focus}=props
     const values=Object.entries(parts)
-    const identifier=JSON.stringify([data.key,values.map(([role])=>role)])
+    const lightweight=!!data.pilot?.detail
+    const identifier=JSON.stringify([data.key,values.map(([role])=>role),lightweight])
     if (identifier!==lastKey) {
+      const modeChanged=lastKey&&JSON.parse(lastKey)[2]!==lightweight
+      renderer.setPixelRatio(lightweight?1:Math.min(1.5,devicePixelRatio))
       lastKey=identifier
+      const reuseBoard=!modeChanged&&!!parts.board&&parts.board===previousBoard
+      const retained=reuseBoard?rig.children.filter(part=>part.userData.role==='board'):[]
+      for(const part of retained)rig.remove(part)
       dispose(rig)
+      for(const part of retained)rig.add(part)
+      previousBoard=parts.board
       function add(role:string,label:string,geometry:THREE.BufferGeometry) {
         geometry.computeVertexNormals()
         const material=new THREE.MeshStandardMaterial({roughness:.69,metalness:role==='bolts'?.42:.1,side:THREE.DoubleSide})
         const part=new THREE.Mesh(geometry, material)
         part.name=label
         part.userData={role}
-        const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry,34),
-          new THREE.LineBasicMaterial({color:0x112439,transparent:true,opacity:.30}))
-        part.add(edges)
+        if(!lightweight){
+          const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry,34),
+            new THREE.LineBasicMaterial({color:0x112439,transparent:true,opacity:.30}))
+          part.add(edges)
+        }
         rig.add(part)
       }
       if (!parts.pcba&&!parts.board) add("pcba","PCB_"+data.name,boardGeometry(data.board))
       for (const [role,items] of values) for (const part of items) {
+        if(reuseBoard&&role==='board')continue
         const geom=new THREE.BufferGeometry()
         geom.setAttribute("position",new THREE.BufferAttribute(new Float32Array(decode(part.positions)),3))
         geom.setIndex(new THREE.BufferAttribute(new Uint32Array(decode(part.triangles)),1))
@@ -209,10 +224,13 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
       if (initial) {pose('iso');initial=false}
       resize()
     }
-    const lifts:Record<string,number>={base:-16,bolts:14,pcba:0,carrier:22,tft:37,controls:62,cover:48,tool:15,nuts:-24,supports:-8,fasteners:12,brackets:18,lid:28,knobs:39}
+    renderer.clippingPlanes=data.pilot?.section?[new THREE.Plane(new THREE.Vector3(0,1,0),-target.y)]:[]
+    const isolate=Object.values(data.pilot?.view??{}).includes('单显')
+    const lifts:Record<string,number>={base:-16,bolts:14,pcba:0,carrier:22,tft:37,controls:62,cover:48,tool:15,nuts:-24,supports:-8,fasteners:12,brackets:18,lid:28,knobs:39,spacer:-8,screw:16,button:25,knob:32,display:20,bracket:14}
     for (const part of rig.children as THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]) {
       const role=part.userData.role
-      part.position.set(0,0,exploded ? lifts[role] || 0 : props.designMode && role==='pcba' && !parts.pcba ? data.design.config.support : 0)
+      part.quaternion.identity()
+      part.position.set(0,0,exploded ? lifts[data.pilot?.poses?.[part.name]?.role??role] || 0 : props.designMode && role==='pcba' && !parts.pcba ? data.design.config.support : 0)
       part.visible=!hidden.includes(role) && !(role==='tool' && data.options.diameter)
       const highlight=selected===role || selected===role+':'+part.name
       part.material.color.setHex(highlight?0x3388ff:surface(role,part.name))
@@ -222,10 +240,21 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
       part.material.depthWrite=!part.material.transparent
       if(data.pilot){
         const state=data.pilot
+        const view=state.view?.[part.name]
+        const draft=state.draft?.[part.name]
+        if(draft){
+          const center=part.geometry.boundingBox!.getCenter(new THREE.Vector3())
+          const radians=THREE.MathUtils.degToRad
+          part.quaternion.setFromEuler(new THREE.Euler(draft.flip?Math.PI:0,0,radians(draft.angle+draft.yaw),'ZYX'))
+            .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-radians(draft.angle)))
+          part.position.add(center).sub(center.clone().applyQuaternion(part.quaternion)).add(new THREE.Vector3().fromArray(draft.shift))
+          part.material.color.setHex(0xd68a17)
+        }
         const shift=state.shifts?.[part.name]??state.shifts?.[role]
         if(state.shifts){
-          part.visible=role==='base'||shift!==undefined
-          part.position.z=shift??0
+          part.visible=!hidden.includes(role)&&(role==='base'||shift!==undefined)
+          if(Array.isArray(shift))part.position.set(shift[0],shift[1],shift[2])
+          else part.position.z=shift??0
         }
         const delta=state.proposal?.diffs.find((item:any)=>item.kind==='component'&&item.label===part.name)
         if(delta){
@@ -234,7 +263,8 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
           part.material.color.setHex(0xe88025)
         } else if(state.conflict.includes(part.name)) part.material.color.setHex(0xeb4431)
         else if(!highlight&&state.review[part.name]?.review) part.material.color.setHex(0xb68742)
-        if(role==='lid'&&part.name==='Cover'&&!highlight){
+        if(view==='隐藏'||(isolate&&view!=='单显'))part.visible=false
+        if(view==='透明'||(((role==='lid'&&part.name==='Cover')||state.poses?.[part.name]?.role==='lid')&&!highlight)){
           part.material.transparent=true
           part.material.opacity=.42
           part.material.depthWrite=false

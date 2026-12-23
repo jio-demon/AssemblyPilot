@@ -206,7 +206,9 @@ function App(){
   const [progress,setProgress]=useState('')
   const [message,setMessage]=useState('')
   const [canStop,setCanStop]=useState(false)
+  const [resources,setResources]=useState<any>(null)
   const [pilot,setPilot]=useState(false)
+  const [trialDirty,setTrialDirty]=useState(false)
   const [projects,setProjects]=useState<any[]>([])
   const [state,setState]=useState<any>(null)
   const [parts,setParts]=useState<Parts>({})
@@ -231,7 +233,13 @@ function App(){
   const sendAI=(action:string,args:any={})=>{
     if(!action.startsWith('ai')){send(action,args);return}
     setProgress('正在处理…');setMessage('');setSaved('')
-    setCanStop(['aiTest','aiRun','aiManual','aiReplace'].includes(action))
+    setCanStop(['aiTest','aiRun','aiManual','aiReplace','aiFit','aiExport','aiImportParts','aiTrial','aiIdentify','aiParts','aiBoardOnly'].includes(action))
+    if(args.files){
+      try{
+        bridge.postMessageWithAdditionalObjects({action,drop:true,op:'append',token:ai?.token},args.files)
+      }catch{setProgress('');setCanStop(false);setMessage('当前 WebView 无法拖入文件，请点击追加零件。')}
+      return
+    }
     send(action,{...args,token:ai?.token})
   }
   const aiModal=(name:string)=>{setMessage('');setModal(name);sendAI('aiSettings')}
@@ -243,10 +251,14 @@ function App(){
       switch(event.kind){
         case 'aiSettings':setConfig(event.config);setSkills(event.skills);break
         case 'aiProgress':setProgress(event.text);break
+        case 'aiResources':setResources(event);break
         case 'aiInfo':case 'aiError':setMessage(event.text);break
         case 'aiDone':setProgress('');setCanStop(false);break
         case 'aiState':
-          if(modelId!==event.record.id){setAiModels({});setBaseline({});modelId=event.record.id}
+          if(modelId!==event.record.id){
+            setAiModels(old=>event.reuseBoard&&old.board?{board:old.board}:{})
+            setBaseline({});modelId=event.record.id
+          }
           setAi(event);setPilot(true);break
         case 'aiBaseline':if(event.id===modelId)setBaseline(old=>({...old,[event.role]:event.parts}));break
         case 'aiMesh':if(event.id===modelId)setAiModels(old=>({...old,[event.role]:event.parts}));break
@@ -298,21 +310,21 @@ function App(){
   return <>
     <header className="row">
       <Brand/><span className="divider"/>
-      {state?<><button className="nav" onClick={home} title="返回本地工程"><ArrowLeft/>工程</button><ChevronRight className="dim"/>
+      {state?<><button className="nav" disabled={trialDirty} onClick={home} title={trialDirty?'请先验证或撤销修改':'返回本地工程'}><ArrowLeft/>工程</button><ChevronRight className="dim"/>
       <strong>{data.name}</strong><span className="version">{data.revision}</span>
       {!pilot&&<button className="nav scheme" disabled={!!busy||!data.cases.length} onClick={()=>setModal('方案')}>方案 {data.case||'未选择'}<ChevronDown/></button>}</>:<span className="subtitle">智能整机装配与制造助手</span>}
       <span className="spacer"/>
       <button className="nav aiLaunch" disabled={!!progress||!!busy} onClick={()=>aiModal('AI 服务')}>AI 服务</button>
       <button className="nav" disabled={!!progress||!!busy} onClick={()=>aiModal('Skill 中心')}>Skill 中心</button>
-      {state&&<button className="nav scheme" disabled={!!progress||!!busy||stale} onClick={()=>{
+      {state&&<button className="nav scheme" disabled={!!progress||!!busy||stale||trialDirty} onClick={()=>{
         if(pilot){setPilot(false);setMessage('')}else sendAI('aiStart',{snapshot:data.snapshot})
       }}>{pilot?'原工作台':'AI 工作台'}</button>}
       {state && !pilot && <><span className="holdTag">{data.whole&&!stale?<><CircleCheck/>整机已放行</>:<><TriangleAlert/>整机未放行</>}</span>
       <button className="nav" onClick={()=>setPresent(!present)} title={present?'退出演示':'演示视图'}>{present?<Minimize2/>:<Expand/>}<span>{present?'退出':'演示'}</span></button>
       <button className="primary" disabled={!!busy||stale} onClick={()=>setModal('导出')}><Download/>导出评审包</button></>}
-      {!state && <small className="version">桌面试用版　0.4</small>}
+      {!state && <small className="version">桌面试用版　0.6.2</small>}
     </header>
-    {!state?<Home projects={projects}/>:pilot&&ai?<Pilot key={data.snapshot} {...{state,ai,parts,config,skills,message,baseline}} models={aiModels}
+    {!state?<Home projects={projects}/>:pilot&&ai?<Pilot key={data.snapshot} {...{state,ai,parts,config,skills,message,baseline,resources}} models={aiModels} onDirty={setTrialDirty}
       send={sendAI} busy={progress||busy||(stale?'资料已变更，请重新打开工程':'')} settings={()=>aiModal('AI 服务')} stop={canStop?()=>send('aiCancel'):null}/>:<main className={'work '+(present?'present ':'')+(!tree?'compact':'')}>
       <section className="tree">
         <div className="row sectionTitle"><h3>装配结构</h3><span className="spacer"/><button className="bare" title="收起零件树" onClick={()=>setTree(false)}><PanelLeft/></button></div>

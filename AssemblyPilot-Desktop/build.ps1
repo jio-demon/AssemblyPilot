@@ -6,17 +6,18 @@ function Get-VerifiedArchive($Url,$Name,$Hash) {
     if (!(Test-Path $Name)) { Invoke-WebRequest $Url -OutFile $Name }
     if ((Get-FileHash $Name).Hash -ne $Hash) { throw "Unexpected archive: $Name" }
 }
-$target = if ($SideBySide) { 'dist-0.4' } else { 'dist' }
+$version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+$target = if ($SideBySide) { "dist-$version" } else { 'dist' }
 New-Item -ItemType Directory -Force vendor,$target,"$target/ui","$target/engine" | Out-Null
 if (!(Test-Path vendor/webview/lib)) {
     Get-VerifiedArchive 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4402.50/microsoft.web.webview2.1.0.4402.50.nupkg' vendor/webview.zip 'CE932A5FC2E49A050839434EEC3D31F8FF0B7CB8E2FFCC79CB541B256F4B1F2B'
     Expand-Archive vendor/webview.zip vendor/webview
 }
 if (!(Test-Path node_modules/esbuild)) { npm ci --no-audit --no-fund; if ($LASTEXITCODE) {throw 'npm ci'} }
-$geometry = if ($GeometryEnv) { $GeometryEnv } elseif (Test-Path '../预研/装配调研/.wrench/Scripts/python.exe') { '../预研/装配调研/.wrench' } else { '../../预研/装配调研/.wrench' }
+$geometry = if ($GeometryEnv) { $GeometryEnv } else { '.venv' }
 if (!(Test-Path -LiteralPath "$geometry/Scripts/python.exe")) { throw 'Set -GeometryEnv to the trusted .wrench directory' }
-if ($SideBySide -and !$Runtime -and !(Test-Path "$target/runtime") -and (Test-Path dist/runtime/python314._pth)) {
-    Copy-Item -LiteralPath dist/runtime -Destination "$target/runtime" -Recurse
+if ($SideBySide -and !$Runtime -and !(Test-Path "$target/runtime") -and (Test-Path dist-0.6/runtime/python314._pth)) {
+    Copy-Item -LiteralPath dist-0.6/runtime -Destination "$target/runtime" -Recurse
 }
 if ($Runtime -or !(Test-Path "$target/runtime/python314._pth")) {
     uv pip install --target vendor/excel --link-mode copy openpyxl==3.1.5
@@ -34,6 +35,8 @@ if (Test-Path skills) {
     Copy-Item THIRD_PARTY_NOTICES.md $target
 }
 if (Test-Path AI工作台.md) { Copy-Item AI工作台.md $target }
+Copy-Item '0.5-验收记录.md','复杂板实测.md' $target
+Copy-Item '批量试装.md' $target
 Copy-Item PCB变更说明.md $target
 Copy-Item vendor/webview/lib/net462/Microsoft.Web.WebView2.Core.dll,vendor/webview/lib/net462/Microsoft.Web.WebView2.WinForms.dll,vendor/webview/runtimes/win-x64/native/WebView2Loader.dll $target
 Copy-Item vendor/webview/LICENSE.txt "$target/WebView2-LICENSE.txt"
@@ -65,6 +68,6 @@ if ($Installer) {
         $command = if ($_.PSIsContainer) { 'RMDir' } else { 'Delete' }
         $command+' "$INSTDIR'+$_.FullName.Substring($base.Length).Replace('$','$$')+'"'
     } | Set-Content -Encoding utf8BOM vendor/remove-files.nsh
-    & vendor/nsis/makensis.exe /V2 /INPUTCHARSET UTF8 "/DTARGET=$target" setup.nsi
+    & vendor/nsis/makensis.exe /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" "/DTARGET=$target" setup.nsi
     if ($LASTEXITCODE) {throw 'NSIS'}
 }

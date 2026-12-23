@@ -153,12 +153,14 @@ def board_blank(board, bottom):
     return Pos(*outline(board), bottom+thickness/2)*blank
 
 
-def pcba(data, params, stand, replacements, check=lambda: None):
+def pcba(data, params, stand, replacements, check=lambda: None, matched=None, bounds=None):
     from build123d import Box, Cylinder, Pos, Rot
     from intake import load_step
     board = data["board"]
     thickness = number(board["thickness"], .05, 30)
-    original, notes = real_parts(data)
+    original, notes = real_parts(data) if matched is None else matched
+    notes = list(notes)
+    boxes = {}
     if board.get("markings"):
         notes.append("板面二维码标记，不生成占位实体 · "+"、".join(board["markings"]))
     nodes, evidence = {}, {}
@@ -171,6 +173,8 @@ def pcba(data, params, stand, replacements, check=lambda: None):
         for hole in board["holes"]:
             base -= Pos(*hole["xy"], stand+thickness/2)*Cylinder(hole["diameter"]/2, thickness+1)
     nodes["PCB_"+data["name"]] = base
+    if bounds is not None:
+        bounds["PCB_"+data["name"]] = base.bounding_box()
     for ref, item in board["components"].items():
         check()
         bottom = item["layer"] == 2
@@ -195,7 +199,10 @@ def pcba(data, params, stand, replacements, check=lambda: None):
                 height = number(data["options"].get("heights", {}).get(ref, {}).get("height")
                                 or data["models"].get(ref, {}).get("height_mm") or height)
             local = [length,breadth,height]
-            entity = Pos(*item["xy"], face+(-height if bottom else height)/2)*Rot(0, 0, item["angle"])*Box(length, breadth, height)
+            key = tuple(local)
+            if key not in boxes:
+                boxes[key] = Box(*local)
+            entity = Pos(*item["xy"], face+(-height if bottom else height)/2)*Rot(0, 0, item["angle"])*boxes[key]
             if "HDR" in item["footprint"].upper() and item["pads"] and height>3 and ref not in params["sizes"]:
                 direction = -1 if bottom else 1
                 entity = Pos(*item["xy"], face+direction*1.25)*Rot(0, 0, item["angle"])*Box(length,breadth,2.5)
@@ -208,8 +215,15 @@ def pcba(data, params, stand, replacements, check=lambda: None):
             uncertain = False
             source += " · 用户确认"
         box = entity.bounding_box()
+        if bounds is not None:
+            bounds[ref] = box
         if local is None:
-            local = list((Rot(0,0,-item["angle"])*entity).bounding_box().size)
+            if item["angle"] % 90 == 0:
+                local = list(box.size)
+                if item["angle"] % 180:
+                    local[0], local[1] = local[1], local[0]
+            else:
+                local = list((Rot(0,0,-item["angle"])*entity).bounding_box().size)
         evidence[ref] = dict(source=source, review=uncertain, size=[round(value, 4) for value in box.size],
                              localSize=[round(value,4) for value in local],
                              xy=item["xy"], pins=len(item["pads"]), layer=item["layer"])

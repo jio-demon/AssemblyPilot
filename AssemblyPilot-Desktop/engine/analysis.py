@@ -297,24 +297,59 @@ def mesh(path, sha, store, loaded=None, check_cancel=lambda: None):
     if cache.is_file():
         return read(cache)
     from intake import load_step
-    import numpy as np
-    from OCP.BRepMesh import BRepMesh_IncrementalMesh
     shape = loaded if loaded is not None else load_step(path, sha)
-    result = []
-    def encode(array, dtype):
-        return base64.b64encode(np.asarray(array, dtype=dtype).tobytes()).decode("ascii")
-    for part in shape.children or [shape]:
-        check_cancel()
-        BRepMesh_IncrementalMesh(part.wrapped, .035, False, .24, False)
-        points, faces = part.tessellate(.04, .24)
-        if not points or not faces:
-            raise ValueError("STEP 没有可见的三角面")
-        result.append(dict(label=part.label or path.stem,
-                           positions=encode([tuple(point) for point in points], "<f4"),
-                           triangles=encode(faces, "<u4")))
+    result = mesh_parts(((part.label or path.stem, part) for part in shape.children or [shape]), check_cancel)
     if digest(path) != sha:
         raise ValueError("模型正在保存")
     save(cache, result)
+    return result
+
+
+def mesh_parts(items, check_cancel, max_triangles=None):
+    import numpy as np
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepMesh import BRepMesh_IncrementalMesh
+    from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopLoc import TopLoc_Location
+    from OCP.TopoDS import TopoDS
+    result = []
+    count = 0
+    def encode(array, dtype):
+        return base64.b64encode(np.asarray(array, dtype=dtype).tobytes()).decode("ascii")
+    for label, part in items:
+        check_cancel()
+        mesher = BRepMesh_IncrementalMesh(part.wrapped, .035, False, .24, False)
+        if not mesher.IsDone():
+            raise ValueError("零件网格化失败 · "+label)
+        points, faces = [], []
+        explorer = TopExp_Explorer(part.wrapped, TopAbs_FACE)
+        while explorer.More():
+            face = TopoDS.Face(explorer.Current())
+            location = TopLoc_Location()
+            triangles = BRep_Tool.Triangulation_s(face, location)
+            if triangles is None:
+                raise ValueError("零件表面缺少三角网格 · "+label)
+            count += triangles.NbTriangles()
+            if max_triangles and count>max_triangles:
+                raise ValueError("机械件预览超过 50 万三角面，请简化模型或分批试装")
+            if max_triangles:
+                check_cancel()
+            transform = location.Transformation()
+            offset = len(points)-1
+            points.extend(triangles.Node(index).Transformed(transform).Coord() for index in range(1, triangles.NbNodes()+1))
+            reverse = face.Orientation()==TopAbs_REVERSED
+            for triangle in triangles.Triangles():
+                first, second, third = triangle.Get()
+                if reverse:
+                    second, third = third, second
+                faces.append((offset+first,offset+second,offset+third))
+            explorer.Next()
+        if not points or not faces:
+            raise ValueError("STEP 没有可见的三角面")
+        result.append(dict(label=label,
+                           positions=encode(points, "<f4"),
+                           triangles=encode(faces, "<u4")))
     return result
 
 

@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 from time import perf_counter
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 import worker
 from analysis import Inputs, find_project
@@ -11,7 +12,7 @@ from eda import source_files
 from pcb_change import preview
 
 
-def test_badge(project, native, output):
+def test_badge(project, native, output, export):
     started = perf_counter()
     meshes = {}
 
@@ -58,9 +59,24 @@ def test_badge(project, native, output):
     log("提示",record["notes"],"问题",record["report"]["issues"][:6])
     assert meshes["board"] == 295 and sum(meshes.values()) == len(record["report"]["byLabel"])
     assert len(record["evidence"]) == 294 and all(item["review"] for item in record["evidence"].values())
-    assert not record["release"] and "Assembly.step" in record["files"]
+    assert not record["release"] and not list(space.root.rglob("*.step"))
+    log("首次预览完成，开始智能外壳")
+    space.handle(dict(action="aiFit", token=space.token))
+    fitted = space.load(space.candidate)
+    assert fitted["meshes"]["board"] == record["meshes"]["board"]
+    assert fitted["params"]["openings"]["J1"]["face"] == "front"
+    assert any(ref.startswith("LED") for ref in fitted["params"]["openings"])
+    assert meshes.get("supports")==4
+    assert fitted["blocked"]==record["blocked"] and fitted["unchecked"]==0
+    assert fitted["risks"]==0
+    log("智能外壳",fitted["params"]["openings"],fitted["notes"],fitted["report"]["issues"][:6])
+    log("公差风险",fitted["risks"])
+    if export:
+        space.handle(dict(action="aiExport",token=space.token,path=str(output/"review.zip")))
+        with ZipFile(output/"review.zip") as archive:
+            assert archive.testzip() is None
+            log("整机 STEP",archive.getinfo("Assembly.step").file_size,"字节")
     assert source == source_files(project)
-    log("整机 STEP", (space.root/space.candidate/"Assembly.step").stat().st_size, "字节")
     log("模型目录", space.root/space.candidate)
 
 
@@ -69,10 +85,11 @@ if __name__ == "__main__":
     parser.add_argument("project", type=Path)
     parser.add_argument("--native", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--export", action="store_true")
     args = parser.parse_args()
     if args.output:
         args.output.mkdir(parents=True, exist_ok=False)
-        test_badge(find_project(args.project), args.native, args.output.resolve())
+        test_badge(find_project(args.project), args.native, args.output.resolve(), args.export)
     else:
         with TemporaryDirectory() as temp:
-            test_badge(find_project(args.project), args.native, Path(temp))
+            test_badge(find_project(args.project), args.native, Path(temp), args.export)

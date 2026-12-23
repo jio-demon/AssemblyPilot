@@ -74,6 +74,11 @@ class Service:
             self.file.unlink(missing_ok=True)
             self.__init__(self.file.parent)
             return
+        config = self.settings(request)
+        save(self.file, config)
+        self.config = config
+
+    def settings(self, request):
         address = endpoint(request["address"])
         model = request["model"].strip()
         key = request.get("key","").strip()
@@ -88,9 +93,7 @@ class Service:
             secret = self.config["secret"]
         else:
             raise ValueError("首次配置或更换地址需要输入该服务的 API Key")
-        config = dict(address=address, model=model, secret=secret, mode=mode)
-        save(self.file, config)
-        self.config = config
+        return dict(address=address, model=model, secret=secret, mode=mode)
 
     def ask(self, system, content, check, timeout=90):
         if not self.config.get("secret"):

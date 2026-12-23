@@ -1,10 +1,24 @@
-# AssemblyPilot AI 0.4 · Windows 装配与制造工作台
+# AssemblyPilot AI 0.6.2 · Windows 装配与制造工作台
 
 ## 第一次使用
 
-工作区版在 `AssemblyPilot-Desktop\dist-0.4\AssemblyPilot.exe`，请保留整个程序目录。也可运行 `AssemblyPilot-0.4-Setup-x64.exe` 并行安装到当前用户的独立目录。程序使用 Windows x64、.NET Framework 4.8、Microsoft Edge WebView2 Runtime，几何计算及表格依赖随包提供。安装包为未签名试用构建。操作步骤见 [AI 工作台](AI工作台.md)，改编来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+运行 `AssemblyPilot-0.6.2-Setup-x64.exe` 安装到当前用户目录。也可直接打开 `AssemblyPilot-Desktop\dist-0.6.2\AssemblyPilot.exe`，请保留整个程序目录。程序使用 Windows x64、.NET Framework 4.8、Microsoft Edge WebView2 Runtime，几何计算及表格依赖随包提供。操作步骤见 [批量试装](批量试装.md) 和 [AI 工作台](AI工作台.md)，改编来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
-普通单板工程进入 AI 工作台。导入、查看、回放和本地建模无需调用服务。示例工程位于仓库 `KeyMini/KeyMini.eprj3`，请保留完整目录。旧方案可通过顶栏切换工作台。以下 R0.2、R0.3 案例说明适用于原工作台。
+打开工程后，已有机械零件时点 **导入零件**，批量选择 STEP 或 STP 文件。需要设计新外壳时，点 **智能外壳与自动避让 · 本地**，再到 **验证** 中检查干涉、最坏间隙和未确认的结构。可在 **参数** 中填写实测公差。预览阶段复用主板和网格，导出时再生成并回读分件与整机 STEP。0.6 系列共用服务配置，各版本单独安装，计算引擎变更后历史分开保存。
+
+## 用四个隔柱检查第一次试装
+
+从 [0.6.2 发布页](https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.6.2) 下载 `AssemblyPilot-0.6.2-KeyMini.zip` 并解压。仓库的 `KeyMini/` 只含板卡资料，六个机械件放在样例包的 `Parts/`。
+
+1. 打开 `KeyMini/KeyMini.eprj3`，确认已关联主板 STEP。将 `Parts/` 内六个文件拖入 **导入零件** 的虚线框，也可以点击多选。
+2. 在 **自动配合** 查看角色，进入 **试组装** 点击 **单轮试装**。点击 **干涉与公差**，检查四个隔柱是否各占一个孔，键帽是否对准 SW1。
+3. 如果导出按钮不可用，先检查是否有未应用的修改、批次不一致或正在预览的 PCB 变更。完成验证后检查画面中的版本号，再导出。
+
+本地操作无需密钥。需要 AI 时先测试并保存服务配置。**一键智能试装** 会调用配置的服务。人工确认记录只对当前版本生效，受阻和待核实的结果会保留。
+
+## 原工作台与案例工程
+
+旧方案可通过顶栏切换工作台。以下 R0.2、R0.3 案例说明适用于原工作台。
 
 工作区版自动发现旁边的两个终端工程。安装版首次使用可点“选择文件夹”，选择 `AssemblyPilot-R02` 或 `AssemblyPilot-R03`。也可通过“打开 EDA 工程”选择 `stage0\PanelR03\PanelR03.eprj3`。请保留同级 `pcb`、`sch` 目录以及整套工程相对位置。安装包不含个人工程。
 
@@ -55,21 +69,25 @@
 - 打开已有工程会核对输入摘要。界面区分已有报告、复验缓存和本次复验。运行期间监测所选输入，短时间连续保存合并处理。只变更物料表时保留有效几何结果。装配几何变化会重新计算该装配方案，未建立任意项目的逐零件依赖图。右上方导出前再次比对当前输入。
 - EDA 工程变更导致原回读失效时，通过“资料 → EDA 回读”选择受信任的嘉立创 EDA 专业版 `lceda-pro.exe`。沿用工程的本地或半离线模式，按板卡 UUID 和工程索引中的名称定位目标。在独立副本中工作，已有会话忙时等待空闲。返回首页可停止等待。普通复验不需要启动客户端。
 - 单侧余量按同轴截面估算。分解视图、工具示意和碰撞包围盒供定位，求解使用原始几何和工程约束。真实装配、公差、天线、供电及 HA 联调仍须实物验证。两版均未放行制造。评审包无生产用 CAM 或采购下单文件。
-- 0.4 程序数据位于 `%LOCALAPPDATA%\AssemblyPilot-AI-0.4`，含本地路径、配置、几何缓存、历史及回读副本。0.3 的原数据保持独立。可从 Windows 已安装应用卸载，保留工程、用户数据和导出的评审包。退出程序再重新安装或升级。安装目录中的程序文件请勿作工程保存位置。
+- 0.6 程序数据位于 `%LOCALAPPDATA%\AssemblyPilot-AI-0.6`，含本地路径、配置、导入件副本、几何缓存、历史及回读副本。旧版数据保持独立。可从 Windows 已安装应用卸载，保留工程、用户数据和导出的评审包。退出程序再重新安装或升级。安装目录中的程序文件请勿作工程保存位置。
 
 ## 开发与核验
 
-在源目录使用 PowerShell 7、Node.js、uv、本机 `预研\装配调研\.wrench` 的 CPython 3.14 环境及 .NET Framework 编译器。`build.ps1` 从两个工程各自的 `p0` 复制求解模块，在构建时绑定代码，运行中不从导入工程加载脚本。构建安装包还需 7-Zip。
+在源目录使用 PowerShell 7、Node.js、uv、含 build123d 和 manifold3d 等几何依赖的 CPython 3.14 环境及 .NET Framework 编译器。默认环境目录为 `.venv`，也可用 `-GeometryEnv` 或 `ASSEMBLYPILOT_GEOMETRY` 指定可信环境。`build.ps1` 从两个工程各自的 `p0` 复制求解模块，在构建时绑定代码，运行中不从导入工程加载脚本。构建安装包还需 7-Zip。
 
 ```powershell
 ./build.ps1 -Runtime -SideBySide
-./dist-0.4/runtime/python.exe -B -X utf8 validate.py
-./dist-0.4/runtime/python.exe -B -X utf8 check-flow.py
-./dist-0.4/runtime/python.exe -B -X utf8 check-delivery.py
-./dist-0.4/runtime/python.exe -B -X utf8 check-ai.py
-node check-scene.cjs "$env:LOCALAPPDATA/AssemblyPilot/meshes"
+./dist-0.6.2/runtime/python.exe -B -X utf8 validate.py
+./dist-0.6.2/runtime/python.exe -B -X utf8 check-flow.py
+./dist-0.6.2/runtime/python.exe -B -X utf8 check-delivery.py
+./dist-0.6.2/runtime/python.exe -B -X utf8 check-ai.py
+./dist-0.6.2/runtime/python.exe -B -X utf8 check-trial.py
 ./check-ui.ps1 -SideBySide
+./.venv/Scripts/python.exe -B -X utf8 check-skills.py
+./.venv/Scripts/python.exe -B -X utf8 check-pcb-change.py
 ./build.ps1 -Installer -SideBySide
 ```
 
 `validate.py` 串行比对两版数字回归、STEP 三角网格与加粗工具负例。`check-flow.py` 用临时副本检查改版、断链恢复、输入失效、历史和评审导出。`check-ui.ps1` 运行独立隐藏测试窗口，禁用 WebGL 检查预览失败时的操作路径。它不验证显卡三维画面，也不启动 EDA、Blender 或实物测试。
+
+使用 `node check-scene.cjs <旧案例网格目录> <界面测试数据目录>` 检查回放与主板网格复用。前者需包含 R02 的 C、C2 和 R03 的 C2 缓存，后者为本次界面测试输出内的 `AssemblyPilot-AI-0.6`。复杂板回归使用 `check-complex.py <徽章工程目录> --native <客户端回读目录> --export`，需自备工程与匹配的 `capture.json`、`eda.step`。省略 `--native` 可测参数模型。

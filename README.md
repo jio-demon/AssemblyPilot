@@ -3,32 +3,49 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.4.0">下载 Windows 版 0.4</a></strong>　·　
-  <a href="docs/releases/v0.4.0.md">更新说明</a>　·　
+  <strong><a href="https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.6.2">下载 Windows 版 0.6.2</a></strong>　·　
+  <a href="docs/releases/v0.6.2.md">更新说明</a>　·　
+  <a href="AssemblyPilot-Desktop/批量试装.md">批量试装手册</a>　·　
   <a href="AssemblyPilot-Desktop/AI工作台.md">AI 工作台手册</a>　·　
   <a href="#快速上手">快速上手</a>　·　
   <a href="#已实现功能">已实现功能</a>　·　
   <a href="#开发计划">开发计划</a>
 </p>
 
-**打开嘉立创 EDA 工程，生成主板和外壳，检查哪里装不进去。** AssemblyPilot 是面向小型电子设备的 Windows 装配工作台。你可以在本地生成 STEP 评审模型，也可以连接 OpenAI 兼容服务，用自然语言调整结构，再由本地几何引擎复验。
+**隔柱能对上四个安装孔吗？键帽会不会碰到外壳？** AssemblyPilot 在 Windows 上读取嘉立创 EDA 专业版工程，把主板和机械件放进同一套坐标系，检查最终位置与装入路径。你可以在本地完成试装、回放和 STEP 导出，也可以接入 AI 辅助识别和优化。
+
+![0.6.2 的 KeyMini 试装分解视图。底壳、隔柱、主板和键帽分层显示，右侧列出装入顺序及尚无公差结论的提示。](docs/images/keymini-062.png)
 
 ## 快速上手
 
-| 0.4 预发布版 | 用途 |
-| --- | --- |
-| [下载 Windows x64 安装包](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.4.0/AssemblyPilot-0.4-Setup-x64.exe) | 需要 .NET Framework 4.8 和 Edge WebView2 Runtime。未签名，支持与 0.3 并行安装。[核对 SHA-256](SHA256SUMS.txt) |
-| [下载 KeyMini 按键板](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.4.0/AssemblyPilot-KeyMini.zip) | 含工程、BOM 和 STEP。解压后保留整个目录。已克隆仓库可直接使用 [KeyMini](KeyMini/) |
+[下载安装包](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.6.2/AssemblyPilot-0.6.2-Setup-x64.exe) · [下载 KeyMini 工程与六件试装样例](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.6.2/AssemblyPilot-0.6.2-KeyMini.zip) · [核对 SHA-256](SHA256SUMS.txt)
 
-1. 打开 `KeyMini/KeyMini.eprj3`，点击 **本地主板**，在左侧搜索 `J1`，核对模型来源、尺寸和焊盘。
-2. 点击 **本地整机**，进入 **验证** 查看干涉与待确认项。可接受候选、回到历史版本，或导出分件和整机 STEP 评审包。
-3. 想用自然语言改结构时，在 **AI 服务** 填入接口地址、API Key 和模型名称。输入「保持按键位置不变，把侧隙调到 3 mm」，点击 **生成壳体**，再对照前后方案。
+0.6.2 为未签名的 Windows x64 预发布版，需 .NET Framework 4.8 和 Edge WebView2 Runtime。退出正在使用的 0.6 系列版本后安装。解压示例并保留相邻文件夹，点击 **打开 EDA 工程**，选择 `KeyMini/KeyMini.eprj3`，核对左下角的四个安装孔和右侧的主板 STEP 状态。
+
+### 已有外壳或结构件
+
+1. 点击 **导入零件**，选中 `Parts` 里的六个 STEP。每个文件按一个刚体移动，主板已关联，无需再次导入。
+2. 在 **AI 识别** 核对角色。离线可点 **使用现有角色 → 设置配合**。展开零件，检查底壳、四个隔柱和键帽。可指定孔号或顶面位号。
+3. 到 **试组装** 点 **单轮试装**。打开 **干涉与公差**，点击三维区下方的 **回放**。样例有七个动作，检查隔柱是否分别落在 H1 到 H4，键帽是否对准 SW1。
+4. 如有干涉，点问题定位零件，修改目标、转角或偏移后 **应用并验证**，也可去 **自动优化** 比较候选。到 **确认导出** 核对版本号，接受方案并导出 STEP 评审包。
+
+### 需要从主板生成外壳
+
+在 **助手** 点击 **智能外壳与自动避让 · 本地**。到 **参数** 填写实测偏差，在 **验证** 检查内腔、开孔和最坏间隙。已有机械件试装与参数外壳分别生成候选，暂不自动合并。可直接用仓库里的 [KeyMini 主板工程](KeyMini/) 练习。
+
+> [!NOTE]
+> STEP / STP 使用实体，STL 只使用包围盒。没有轴孔数据时无法判断径向公差。回放可能带有风险提示。请在加工前复核尺寸、工具空间、紧固与实物配合。
+
+### 可选的 AI 服务
+
+在 **AI 服务** 填写 OpenAI 兼容地址、API Key 和模型名，先 **测试连接**，再 **保存设置**。可只识别零件，也可带着「M06 是 SW1 的键帽」等要求发起试装。连接测试可能计费。
 
 打开工程和本地建模无需密钥。手动发起 AI 任务会向所选服务发送工程摘要。局域网私有 IP 可使用 HTTP，密钥和资料会明文传输，请仅在可信网络使用。[服务设置与数据范围](AssemblyPilot-Desktop/AI工作台.md#资料与权限) · [第三方技能来源及许可](AssemblyPilot-Desktop/THIRD_PARTY_NOTICES.md)
 
-**复杂板实测**　四层徽章工程共 295 个位号。排除 1 个二维码后，294 个器件均匹配到客户端 STEP，生成 300 个可预览部件。仍有一处微小相交和一项网表问题。[查看耗时、误差和限制](AssemblyPilot-Desktop/复杂板实测.md)
+**复杂板实测**　四层徽章工程共 295 个位号。单列 1 个二维码后，294 个器件均匹配到客户端 STEP。0.4 生成 300 个可预览部件，0.5 智能改壳后增加 4 个支撑垫块。仍有一处微小相交和一项网表问题。[0.4 实测](AssemblyPilot-Desktop/复杂板实测.md) · [0.5 实测](AssemblyPilot-Desktop/0.5-验收记录.md)
 
-## 原工作台教程
+<details>
+<summary>原工作台教程 · R0.3 面板支架与工具路径</summary>
 
 **屏幕支架装好了，螺丝刀还能伸到 H3 安装孔吗？** 如果先把主板锁好，支架又能沿导轨滑进去吗？用下面的 R0.3 示例比较两版支架。[观看原工作台演示 · 1 分 53 秒](AssemblyPilot-Desktop/samples/AssemblyPilot-0.3-使用讲解.mp4)
 
@@ -38,7 +55,7 @@
 
 ### 1. 打开示例工程
 
-下载并解压 [R0.3 示例工程](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.3.0/AssemblyPilot-R03.zip)，保留完整目录。已克隆仓库可直接使用 [AssemblyPilot-R03](AssemblyPilot-R03/)。下文的 R0.3 指面板设计版本，使用 0.4 工作台即可复验。
+下载并解压 [R0.3 示例工程](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.3.0/AssemblyPilot-R03.zip)，保留完整目录。已克隆仓库可直接使用 [AssemblyPilot-R03](AssemblyPilot-R03/)。下文的 R0.3 指面板设计版本，请在原工作台中复验。
 
 启动工作台，点 **选择文件夹**，选中包含 `stage0`、`checks` 和 `reports` 的 `AssemblyPilot-R03` 目录。也可以点 **打开 EDA 工程**，选择 `stage0/PanelR03/PanelR03.eprj3`。普通复验无需启动嘉立创 EDA 客户端。
 
@@ -79,6 +96,8 @@ C2 复验通过后，点右上角 **演示 → 播放安装流程**。17 个动�
 
 [下载 C 与 C2 对比样例](AssemblyPilot-Desktop/samples/PanelR03-C-C2-仅供评审.zip) · [结构参考样例](AssemblyPilot-Desktop/samples/PanelR03-C2-结构参考-仅供评审.zip) · [五类评审清单样例](AssemblyPilot-Desktop/samples/PanelR03-C2-五类清单-仅供评审.zip)
 
+</details>
+
 ## 已实现功能
 
 <table>
@@ -92,8 +111,10 @@ C2 复验通过后，点右上角 **演示 → 播放安装流程**。17 个动�
   </tr>
 </table>
 
-| 工作台 0.4 | 现在可以做什么 |
+| 工作台 0.6.2 | 现在可以做什么 |
 | --- | --- |
+| **批量试装** | 导入、替换、复制和管理最多 24 件机械件，按孔数补齐隔柱或螺钉。检查孔轴配合、装入路径和已知轴孔的径向余量。 |
+| **候选评审** | 对比前后位姿，隐藏、单显、透明或剖切零件，按版本记录人工确认，导出整机、分组 STEP 和评审记录。 |
 | **主板与壳体** | 优先匹配工程 STEP，缺件生成可编辑的待确认包络。按参数生成底壳、上盖、隔柱、紧固件、按键帽等部件。 |
 | **AI 与 Skill** | 8 项内置技能支持分析、补模、规划、验证和优化。自动优化最多 3 轮，可中止，候选由用户选择。 |
 | **PCB 变更** | 预览位号、孔位、板框及受影响网络。确认后仅写新副本，支持有限的局部重连。[适用条件](AssemblyPilot-Desktop/PCB变更说明.md) |
@@ -132,12 +153,12 @@ C2 复验通过后，点右上角 **演示 → 播放安装流程**。17 个动�
 
 以 [R0.3 智能家居面板](AssemblyPilot-R03/) 为首个完整案例。每次修改支架、板卡或紧固件后，都要能复验装配路径，并指出哪些制造资料需要更新。
 
-| 功能 | 0.4 已有能力 | 下一步目标 |
+| 功能 | 0.6.2 已有能力 | 下一步目标 |
 | --- | --- | --- |
-| **真实嘉立创 EDA 工程接入** | 读取 `.eprj3` 板框、位号、封装、焊盘与网络，关联 BOM 和 STEP，支持客户端大文件回读。 | 复用重复封装和主板网格，缩短大板首次预览与外壳改版的等待时间。 |
-| **自动装配顺序求解** | 在 R0.2、R0.3 的指定工序和方向下搜索可行顺序，区分换序可解与相互阻挡。 | 支持为新工程指定零件组、安装方向和先后约束，自动规划顺序，无解时指出相互阻挡的步骤。 |
+| **真实嘉立创 EDA 工程接入** | 读取 `.eprj3` 板框、位号、封装、焊盘与网络，关联 BOM 和 STEP，支持客户端大文件回读和同会话主板复用。 | 缩短大型 STEP 首次读取和整机导出时间。 |
+| **自动装配顺序求解** | 导入件按角色规划顺序并检查直线装入路径。R0.2、R0.3 可在指定工序下区分换序可解与相互阻挡。 | 支持自定义零件组、安装方向和先后约束，并解释多步阻挡关系。 |
 | **装配碰撞、螺丝工具检查** | 检查零件移动路径和批杆、套筒的进退空间，可调整批杆尺寸复验。 | 根据干涉位置给出改孔、避让或换工具建议，用实测工具尺寸验证修改效果。 |
-| **板壳一致性检查** | 已核对示例板安装孔与支撑位置，可按已知器件高度估算内腔。 | 对照实际壳体模型检查板框、固定柱、屏幕窗口、接口开孔和旋钮轴线，标出偏差与关联位号。 |
+| **板壳一致性检查** | 按器件包络和公差预算调整板壳间隙，尝试布置 USB 开孔、LED 顶窗与无孔板支撑。 | 对照实际壳体模型检查板框、固定柱、屏幕窗口、接口开孔和旋钮轴线，标出偏差与关联位号。 |
 | **FA 标准件智能选型** | 从本地候选表匹配螺钉、隔套和铜柱，核对长度及可用牙深。 | 按板厚、支撑高度、螺纹和工具空间筛选嘉立创 FA 候选，列出订货号、数量、推荐依据与替代方案。 |
 | **整机制造清单** | 核对五类资料并导出评审清单，关联输入变更后撤销过期确认。 | 改版复验后列出受影响的文件和物料，在真实工程上验证从分项确认到同版整机制造资料包的完整流程。 |
 
@@ -163,7 +184,9 @@ C2 复验通过后，点右上角 **演示 → 播放安装流程**。17 个动�
 
 ## 源码与资料
 
-[构建与核验](AssemblyPilot-Desktop/README.md#开发与核验) · [完整使用说明](AssemblyPilot-Desktop/README.md) · [中文视频字幕](AssemblyPilot-Desktop/samples/AssemblyPilot-0.3-使用讲解.srt) · [发布附件校验值](SHA256SUMS.txt)
+[构建与核验](AssemblyPilot-Desktop/README.md#开发与核验) · [完整使用说明](AssemblyPilot-Desktop/README.md) · [原工作台视频字幕](AssemblyPilot-Desktop/samples/AssemblyPilot-0.3-使用讲解.srt) · [发布附件校验值](SHA256SUMS.txt)
+
+版本记录　[0.6.2 工作流](docs/releases/v0.6.2.md) · [0.6.1 配合修复](docs/releases/v0.6.1.md) · [0.6 批量试装](docs/releases/v0.6.0.md) · [0.5 智能外壳](docs/releases/v0.5.0.md) · [0.4 AI 工作台](docs/releases/v0.4.0.md)
 
 <details>
 <summary>展开仓库目录与版本记录</summary>

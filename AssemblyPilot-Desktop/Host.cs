@@ -13,7 +13,7 @@ partial class Pilot : Form
 {
     const string Page = "https://pilot.local/index.html";
     readonly string root = AppDomain.CurrentDomain.BaseDirectory;
-    readonly string store = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "AssemblyPilot-AI-0.4");
+    readonly string store = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "AssemblyPilot-AI-0.6");
     readonly JavaScriptSerializer json = new JavaScriptSerializer();
     readonly WebView2 view = new WebView2();
     Process worker;
@@ -28,7 +28,7 @@ partial class Pilot : Form
 #if UI_CHECK
         using (var mutex = new System.Threading.Mutex(false, @"Local\AssemblyPilot-UI-check"))
 #else
-        using (var mutex = new System.Threading.Mutex(false, @"Local\AssemblyPilot-Desktop-AI-04"))
+        using (var mutex = new System.Threading.Mutex(false, @"Local\AssemblyPilot-Desktop-AI-06"))
 #endif
         {
             if (!mutex.WaitOne(0)) {
@@ -112,6 +112,8 @@ partial class Pilot : Form
         startup.CreateNoWindow = true;
         startup.EnvironmentVariables["OPENBLAS_NUM_THREADS"] = "1";
         startup.EnvironmentVariables["OMP_NUM_THREADS"] = "1";
+        startup.EnvironmentVariables["MKL_NUM_THREADS"] = "1";
+        startup.EnvironmentVariables["NUMEXPR_NUM_THREADS"] = "1";
         startup.RedirectStandardInput = true;
         startup.RedirectStandardOutput = true;
         startup.RedirectStandardError = true;
@@ -151,7 +153,28 @@ partial class Pilot : Form
                 {"pick", "嘉立创 EDA 工程|*.eprj3"}, {"model", "STEP 三维模型|*.step;*.stp"},
                 {"bom", "物料表|*.xlsx;*.csv"}, {"capture", "嘉立创 EDA 客户端|lceda-pro.exe"}
             };
-            if (action == "aiApply" || action == "aiSkillImport") {
+            if (action == "aiImportParts") {
+                if (request.ContainsKey("drop")) {
+                    var paths = new List<string>();
+                    foreach (var item in args.AdditionalObjects) {
+                        var file = item as CoreWebView2File;
+                        if (file == null || paths.Count >= 24) throw new ArgumentException("请拖入最多 24 个零件文件");
+                        paths.Add(file.Path);
+                    }
+                    request["paths"] = paths.ToArray();
+                } else {
+#if UI_CHECK && !TOUR
+                var samples = Path.GetFullPath(Path.Combine(root,@"..\..\AssemblyPilot-R03\stage0\STEP"));
+                request["paths"] = request.ContainsKey("id") ? new [] { Path.Combine(samples,"08a_key.step") } :
+                    new [] { Path.Combine(samples,"08a_key.step"), Path.Combine(samples,"08b_knob.step") };
+#else
+                using (var picker = new OpenFileDialog { Filter="机械零件|*.step;*.stp;*.stl", Multiselect=!request.ContainsKey("id"), RestoreDirectory=true }) {
+                    if (picker.ShowDialog(this) != DialogResult.OK) { Notify("aiDone",""); return; }
+                    request["paths"] = picker.FileNames;
+                }
+#endif
+                }
+            } else if (action == "aiApply" || action == "aiSkillImport") {
                 if (action == "aiApply") {
                     if ((bool)request["client"]) {
                         using (var picker = new OpenFileDialog { Filter=filters["capture"], RestoreDirectory=true }) {
@@ -195,6 +218,7 @@ partial class Pilot : Form
             worker.StandardInput.BaseStream.Flush();
         } catch (Exception error) {
             Notify("error", error.Message);
+            Notify("aiDone","");
         }
     }
 }

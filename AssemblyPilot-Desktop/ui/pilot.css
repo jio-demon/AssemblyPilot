@@ -1,4 +1,26 @@
-.aiDesk.work{grid-template-columns:clamp(178px,17vw,250px) minmax(0,1fr) clamp(322px,27vw,410px)}
+.aiDesk.work{grid-template-columns:clamp(178px,17vw,250px) minmax(0,1fr) clamp(322px,27vw,410px);grid-template-rows:54px minmax(0,1fr) 31px}
+.workflow{grid-column:1/-1;display:flex;align-items:center;padding:7px 14px;gap:4px;border-block:1px solid var(--stroke);background:#f6f9fd}
+.workflow button{font-size:13px;flex:1;gap:6px;padding:8px 3px;border:0;background:transparent;color:#40546f;white-space:nowrap}
+.workflow button span{font:600 12px system-ui;display:grid;place-items:center;border-radius:50%;background:#e2eaf5;width:20px;height:20px}
+.workflow button[aria-current]{background:#e0ecff;color:#144eb7;font-weight:600}
+.workflow button[aria-current] span,.workflow button.primary{background:#165fce;color:white}
+.workflow button.primary{flex:none;padding-inline:15px}
+.workflow button.primary:hover:enabled{background:#104ca7}
+.aiDesk .projectSummary{padding:12px;background:#f2f7fd;border-radius:9px;margin-bottom:12px}
+.aiDesk .addParts{margin:10px 12px 0;color:#155dc4}
+.partManager{display:grid;gap:8px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.partManager .batchList{max-height:155px;overflow:auto;overflow-wrap:anywhere;border:1px solid var(--stroke);border-radius:7px;padding:6px}
+.partManager .batchList label{padding:3px;margin:0;cursor:pointer}
+.partManager .batchList label:has(:checked){background:#e5f0ff}
+.partManager .dropParts{border:1px dashed #6595dd;padding:15px 6px;background:#f5faff;color:#1258b5}
+.partManager .dropParts.over{background:#d3e7ff}
+.aiDesk .trialWarn{color:#8d4803;font-weight:600}
+.aiDesk .sceneTools{position:absolute;top:80px;right:14px;display:grid;gap:4px}
+.aiDesk .aiCaption{max-width:calc(100% - 90px)}
+.aiDesk .aiPart{text-align:left}
+.aiDesk .aiPart small{font-size:11px}
+.aiDesk footer label{white-space:nowrap}
+@media(max-width:1080px){.workflow{padding-inline:4px;gap:1px}.workflow button{font-size:12px;gap:3px}.workflow button.primary{padding-inline:6px}.workflow button span{width:16px;height:16px}.aiDesk footer{gap:4px;padding-inline:6px}.aiDesk .sceneTools{top:98px}}
 .aiDesk .treeFoot{padding:12px}
 .aiDesk .aiSearch{padding:8px 10px 0}
 .aiDesk .aiSearch input{width:100%;padding:6px 8px;font-size:13px}
@@ -7,6 +29,16 @@
 .aiDesk .boardMap{height:57%;top:13%}
 .aiDesk .pane{scrollbar-gutter:stable}
 .aiDesk .pane textarea{display:block}
+.aiDesk .tabs button{padding-inline:7px;min-width:0}
+.trialPanel{display:grid;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.trialPanel p{margin:2px 0;line-height:1.55}
+.trialPanel .row>*{min-width:0}
+.trialPanel select,.trialPanel input[type=number]{flex:1;width:0;padding:6px}
+.trialPanel .trialPart{padding:10px;border:1px solid #d7e2ef;border-radius:8px;overflow-wrap:anywhere}
+.trialPanel .trialPart.active{border-color:#2384d5;background:#f2f9ff}
+.trialPanel .trialPart summary{cursor:pointer;font-weight:600}
+.trialPanel .trialPart p,.trialPanel fieldset .row{margin:7px 0}
+.trialPanel .trialWarn{color:#925014}
 .aiDesk .aiIntro{font-size:12px;line-height:1.5}
 .aiDesk .aiTasks button:disabled{color:#536a86;opacity:.72}
 .aiDesk .aiTools{border:1px solid #dce5f0;padding:6px 10px;border-radius:8px;margin:6px 0}
@@ -16,6 +48,15 @@
 .aiDesk .aiPart small{color:#975916;flex:none}
 .aiDesk .aiCaption{position:absolute;left:16px;bottom:15px;max-width:calc(100% - 32px);background:#fffffff2;border:1px solid var(--stroke);border-radius:10px;padding:10px 14px;box-shadow:0 5px 15px #24344e0a}
 .aiDesk .aiCaption small,.aiDesk label,.aiDesk .aiAnswer small{display:block;margin:4px 0}
+.aiDesk .aiCaption{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;font-size:12px}
+.aiDesk .aiCaption small{margin:0}
+.aiDesk .aiCaption .row{gap:4px}
+.aiDesk .aiCaption input[type=range]{width:92px}
+.aiDesk .stage:has(.fallback) .sceneTools{display:none}
+.aiDesk .stage:has(.fallback) .boardMap{height:49%;top:14%}
+.aiDesk .pane .trialPanel .row{flex-wrap:wrap}
+.aiDesk .pane .trialPanel .row select{min-width:76px}
+.aiDesk .partManager input[type=number]{min-width:40px}
 .aiDesk .aiCaption input{padding:0}
 .aiDesk input[type=checkbox]{width:auto;accent-color:var(--blue)}
 .aiDesk .aiField label{width:84px;flex:none}
@@ -28,6 +69,12 @@
 .aiDesk .aiAnswer,.aiDesk .aiIssue{padding:10px 12px;margin-top:9px;background:#f3f6fa;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
 .aiDesk .aiIssue{display:block;width:100%;text-align:left;line-height:1.8}
 .aiDesk .aiIssue:hover,.aiDesk .aiIssue.active{border-color:var(--blue)}
+.aiDesk .aiIssue small{display:block;color:#536a86}
+.aiDesk .fitReport{margin:16px 0;font-size:12px;font-variant-numeric:tabular-nums}
+.aiDesk .fitRow{display:grid;width:100%;grid-template-columns:minmax(0,1fr) repeat(3,4em);text-align:right;align-items:center;gap:4px;padding:7px 4px;font-size:12px;border:0;border-bottom:1px solid var(--stroke);border-radius:0}
+.aiDesk .fitRow>:first-child{text-align:left;overflow-wrap:anywhere;white-space:normal}
+.aiDesk .fitRow.risk{background:#fff2df;color:#864109}
+.aiDesk button.fitRow:hover{background:#e6efff}
 .aiDesk pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .aiDesk .aiAccept,.aiStatus{background:#edf4ff;padding:10px 16px;font-size:13px;color:#2154a0;overflow-wrap:anywhere}
 .aiStatus{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff5e8;color:#7f4516;max-height:145px;overflow:auto}
@@ -39,3 +86,19 @@ dialog .ap-skills{height:min(62vh,560px)}
 @media(max-width:1150px){header.row:has(.aiLaunch){gap:5px;padding-inline:10px}header:has(.aiLaunch) .holdTag,header:has(.aiLaunch) .version{display:none}.aiDesk .viewtools{left:50%;max-width:95%;flex-wrap:wrap}.aiDesk .viewtools button{padding-inline:4px}}
 @media(max-height:660px){.aiDesk .tabs,.aiDesk .tree .sectionTitle{height:40px}.aiDesk .aiAccept{padding:6px 12px}.aiDesk .aiCaption{bottom:8px;left:8px;padding:6px 10px}.aiDesk .pane textarea{margin-top:6px}.aiDesk .aiTasks{gap:4px}.aiDesk .aiTasks button{padding:4px}.aiDesk .aiGroup{padding-top:6px}.aiDesk .aiPart{padding-block:3px}}
 @media(max-width:900px){.aiDesk .aiAccept .row,.aiConfig .row{flex-wrap:wrap}.aiDesk .run button{font-size:12px;padding-inline:4px}.aiDesk .treeFoot{padding-inline:5px}.aiDesk .aiField label{width:60px}}
+@media(max-width:820px){
+  .workflow{overflow-x:auto;scrollbar-width:thin}.workflow button{min-width:max-content;padding:4px}
+  .workflow button.primary{position:sticky;right:0}
+  .aiDesk footer>svg,.aiDesk footer>.spacer:first-child{display:none}
+  .aiDesk footer{font-size:10px;white-space:nowrap;overflow-x:auto}
+  .aiDesk .aiCaption{left:4px;padding:5px;max-width:calc(100% - 55px)}
+  .aiDesk .aiCaption .row,.partManager .row{flex-wrap:wrap}
+}
+@media(max-height:580px){
+  .aiDesk.work{grid-template-rows:41px minmax(0,1fr) 27px}
+  .workflow{padding-block:2px}.workflow button{padding-block:4px}
+  .aiDesk .treeFoot{padding:6px}.aiDesk .treeFoot .mini{font-size:11px}
+  .aiDesk .aiAccept,.aiDesk .aiStatus{padding:4px 8px}.aiDesk .aiAccept small{display:none}
+  .aiDesk .aiStatus{max-height:72px;flex-shrink:0}
+  .aiDesk .trialPanel .row{gap:4px}.trialPanel button{padding-inline:6px}
+}

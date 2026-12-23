@@ -1,3 +1,5 @@
+812d9b153b5c10b9021afa2dd6f199ffe3c4b9de48bc88db2a640ea130358607  AssemblyPilot-0.6.2-Setup-x64.exe
+2265abf3a357b7baa3c490ab37177098cb860d7817af65f45612764c5abcbe4b  AssemblyPilot-0.6.2-KeyMini.zip
 4928650745af1d31b16bb18cfbf32065904d02973d45e1d6217d340eefd271b5  AssemblyPilot-0.4-Setup-x64.exe
 9b884571e524058ec513f51e1b20a5c9fbd2a3ad6a515396c146f1a7539dc72d  AssemblyPilot-KeyMini.zip
 91941edb4e9132eb2db7754027bbe35097561673748d1cd7fde74c3d7a9ceb21  AssemblyPilot-0.3-Setup-x64.exe

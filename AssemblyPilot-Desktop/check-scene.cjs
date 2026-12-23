@@ -112,10 +112,12 @@ for(const [rev,scheme] of [['02','C'],['02','C2'],['03','C2']]){
 if(process.argv[3]){
   const profile=process.argv[3]
   const folders=fs.readdirSync(path.join(profile,'models'),{recursive:true})
-  const record=read(path.join(profile,'models',folders.find(name=>name.endsWith('record.json'))))
+  const records=folders.filter(name=>name.endsWith('record.json')).map(name=>path.join(profile,'models',name))
+  const recordPath=records.find(file=>read(file).task==='manual'&&read(file).full)
+  const record=read(recordPath)
   const parts={}
-  for(const [name,sha] of Object.entries(record.files)){
-    if(name!=='Assembly.step')parts[name.slice(0,-5)]=read(path.join(profile,'meshes',sha+'-2.json'))
+  for(const [role,sha] of Object.entries(record.meshes)){
+    parts[role]=read(path.join(path.dirname(recordPath),'..','meshes',sha+'.json'))
   }
   const board={outline:[[0,0],[50,0],[50,30],[0,30],[0,0]],thickness:1.6}
   const pilot={review:record.evidence,conflict:[],stand:record.params.stand}
@@ -126,6 +128,10 @@ if(process.argv[3]){
   assert.equal(modelCount,Object.keys(record.report.byLabel).length)
   const part=name=>rig.children.find(item=>item.name===name)
   assert(part('key_SW1')&&part('Cover')&&part('J1'))
+  const original=part('J1')
+  data.key='next-shell'
+  update()
+  assert.equal(part('J1'),original)
   pilot.shifts={board:12,supports:0}
   update()
   assert.equal(part('J1').position.z,12)
@@ -143,6 +149,30 @@ if(process.argv[3]){
   update()
   assert.equal(part('J1').position.x,1)
   assert.equal(guide.children.length,2)
+  const trial=read(records.find(file=>read(file).task==='trial'))
+  props.parts={board:parts.board,mechanical:read(path.join(path.dirname(recordPath),'..','meshes',trial.meshes.mechanical+'.json'))}
+  delete pilot.proposal
+  data.key=trial.id
+  pilot.shifts={board:[0,0,0],M01:[-42,0,0]}
+  update()
+  assert.equal(part('M01').position.x,-42)
+  assert(!part('M02').visible)
+  assert.equal(part('J1'),original)
+  delete pilot.shifts
+  pilot.draft={M01:{shift:[2,0,1],angle:0,flip:false,yaw:90}}
+  pilot.view={M02:'隐藏'}
+  pilot.section=true
+  update()
+  assert(!part('M02').visible)
+  assert(Math.abs(part('M01').rotation.z-Math.PI/2)<1e-5)
+  assert.equal(part('M01').position.z,1)
+  pilot.draft={}
+  pilot.view={M02:'单显'}
+  pilot.detail=true
+  update()
+  assert(Math.abs(part('M01').rotation.z)<1e-8)
+  assert(part('M02').visible&&!part('J1').visible)
+  assert.equal(part('M01').children.length,0)
   console.log('AI',modelCount,'parts / keyed motion / driver / PCB delta')
 }
 viewer.close()

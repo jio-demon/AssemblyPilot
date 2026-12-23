@@ -1,13 +1,14 @@
 from copy import deepcopy
 
 from board_model import number, outline, pcba
+from pilot_fit import TOLERANCES, corner_supports, separation, shell_fit, vent_layout
 
 
 DEFAULT = dict(wall=2, side=2, top=3, stand=6, radius=3, screw=2.5, driver=6.4, vents=0,
-               mount=False, nuts=False, washers=True, openings={}, sizes={}, sources={}, confirmed=[],
-               brackets=[], order=["supports", "board", "fasteners", "brackets", "lid", "knobs"])
+               mount=False, nuts=False, washers=True, cornerPads=False, shaftGap=.3, openings={}, sizes={}, sources={}, confirmed=[],
+               brackets=[], order=["supports", "board", "fasteners", "brackets", "lid", "knobs"], **TOLERANCES)
 LIMITS = dict(wall=(.6, 15), side=(.2, 100), top=(-30, 100), stand=(1, 100), radius=(0, 100),
-              screw=(1, 10), driver=(1, 40), vents=(0, 32))
+              screw=(1, 10), driver=(1, 40), vents=(0, 32), shaftGap=(.05,1), **{key:(0,5) for key in TOLERANCES})
 TITLES = dict(supports="放置隔柱", board="安放主板", fasteners="安装紧固件",
               brackets="放置支架", lid="从内侧预装按键帽和导光柱后合盖", knobs="装入旋钮")
 
@@ -24,7 +25,7 @@ def merge(data, initial, patch, locks=(), manual=False):
             number(value, *LIMITS[key])
             if key == "vents" and type(value) is not int:
                 raise ValueError("散热孔数量必须是整数")
-        elif key in ("mount", "nuts", "washers"):
+        elif key in ("mount", "nuts", "washers", "cornerPads"):
             if type(value) is not bool:
                 raise ValueError("安装选项应为布尔值")
         elif key == "order":
@@ -104,15 +105,15 @@ def default_openings(data):
     return openings
 
 
-def housing(data, params, groups, notes, tools):
+def housing(data, params, groups, notes, tools, bounds, fit):
     from build123d import Box, Cylinder, Pos, RegularPolygon, extrude
     board = data["board"]
     center_x, center_y = outline(board)
     wall, side, height = params["wall"], params["side"], params["stand"]
-    surface = groups["board"]["PCB_"+data["name"]].bounding_box().max.Z
+    surface = bounds["PCB_"+data["name"]].max.Z
     inside_x, inside_y = (dim+side*2 for dim in board["size"])
     width, depth = inside_x+2*wall, inside_y+2*wall
-    ceiling = max([surface+params["screw"]+2]+[entity.bounding_box().max.Z for entity in groups["board"].values()])+params["top"]
+    ceiling = fit["ceiling"]
     if ceiling <= surface:
         raise ValueError("上盖低于板面，需增加顶隙")
     radius = params["radius"]
@@ -155,9 +156,15 @@ def housing(data, params, groups, notes, tools):
         tools[f"Driver{index}"] = ("fasteners", cylinder(horizontal, vertical, base+screw*.65, ceiling+wall+60, params["driver"]))
     if board["holes"] and not params["nuts"]:
         notes.append("固定柱与底壳连接方式及有效牙深待确认，螺纹以名义直径表示")
-    if not board["holes"]:
+    if not board["holes"] and params["cornerPads"]:
+        areas = corner_supports(board,bounds,params)
+        for index, (horizontal,vertical,length,breadth) in enumerate(areas,1):
+            groups["supports"][f"Pad{index}"] = Pos(horizontal,vertical,height/2)*Box(length,breadth,height)
+        notes.append("四角垫块仅提供下方支撑，需确认粘接、侧向定位和压紧方式" if areas else
+                     "四角空间不足，未布置垫块，请另行设计固定结构")
+    elif not board["holes"]:
         notes.append("未找到安装孔，请补充固定结构")
-    if dense_leds(board) and any(ref.startswith("LED") and ref not in params["openings"] for ref in board["components"]):
+    if dense_leds(board) and not any(ref.startswith("LED") and spec["face"]=="top" for ref,spec in params["openings"].items()):
         notes.append("超过 16 个 LED，未自动逐灯开孔，请指定显示窗口或透光盖方案")
     for index, spec in enumerate(params["brackets"], 1):
         horizontal, vertical, low, length, breadth, high, bore = spec
@@ -165,11 +172,13 @@ def housing(data, params, groups, notes, tools):
         if bore:
             support -= cylinder(horizontal, vertical, low-1, low+high+1, bore)
         groups["brackets"][f"Bracket{index}"] = support
+    keepouts = {}
+    web = max(1, 2*params["shellTol"]+params["clearance"])
     for ref, spec in params["openings"].items():
         face = spec["face"]
         if face == "internal":
             continue
-        box = groups["board"][ref].bounding_box()
+        box = bounds[ref]
         horizontal, vertical, level = box.center()
         kind = spec.get("type", "rect")
         top = face in ("top", "bottom")
@@ -185,6 +194,12 @@ def housing(data, params, groups, notes, tools):
                 raise ValueError(f"{ref} · 开孔越过内腔边缘")
             cut = Pos(horizontal, vertical, level)*(Box(length, breadth, wall+2) if kind == "rect" else Cylinder(length/2, wall+2))
             if face == "top":
+                extra = {"key":1.2,"knob":5}.get(kind,0)
+                region = [horizontal, vertical, length+extra, breadth if kind=="rect" else length+extra]
+                for other, area in keepouts.items():
+                    if separation(area, region) < web:
+                        notes.append(f"{ref} / {other} · 顶面开孔或控件的包络间隙不足 {web:g} mm")
+                keepouts[ref] = region
                 lid = opening_cut(lid,cut,ref)
             else:
                 bottom = opening_cut(bottom,cut,ref)
@@ -200,10 +215,12 @@ def housing(data, params, groups, notes, tools):
                     notes.append(f"{ref} · 配套插头包络待确认")
             if kind in ("key", "knob", "light") and face == "top":
                 low = box.max.Z+.1
-                if low >= ceiling-.7 or length < 1.2:
-                    notes.append(f"{ref} · 控件上方不足 0.8 mm 或孔径过小，无法安装")
+                shaft_diameter = length-2*params["shaftGap"]
+                if low >= ceiling-.7 or shaft_diameter < .6-1e-6:
+                    notes.append(f"{ref} · 控件上方不足 0.8 mm 或杆径不足 0.6 mm，无法安装")
+                    fit.setdefault("missing",[]).append(ref)
                     continue
-                shaft = cylinder(horizontal, vertical, low, ceiling+wall+1, length-.6)
+                shaft = cylinder(horizontal, vertical, low, ceiling+wall+1, shaft_diameter)
                 if kind == "key":
                     shaft += cylinder(horizontal, vertical, ceiling-.65, ceiling-.15, length+1.2)
                     if "travel" not in spec:
@@ -248,25 +265,35 @@ def housing(data, params, groups, notes, tools):
     if params["mount"]:
         for sign in (-1, 1):
             bottom -= cylinder(center_x+sign*inside_x*.25, center_y, -wall-1, 1, 4)
-    for index in range(params["vents"]):
-        horizontal = center_x+(index-(params["vents"]-1)/2)*3.5
-        if abs(horizontal-center_x) >= inside_x/2-2:
-            raise ValueError("散热孔超出顶面，请减少孔数")
-        cut = Pos(horizontal, center_y, ceiling+wall/2)*Box(1.5, inside_y*.35, wall+2)
-        if any(part.bounding_box().min.X-1 < horizontal < part.bounding_box().max.X+1 for part in groups["lid"].values()):
-            notes.append(f"散热孔 {index+1} 已避开按键或导光柱")
-            continue
+    inset = max(0, radius-wall)*(1-2**-.5)
+    fit["cavity"] = [center_x-inside_x/2+inset,center_y-inside_y/2+inset,
+                     center_x+inside_x/2-inset,center_y+inside_y/2-inset]
+    fit["vents"] = vent_layout((center_x,center_y), (inside_x-2*inset,inside_y-2*inset),
+                               params["vents"], list(keepouts.values()), web)
+    for index, (horizontal, vertical, length, breadth) in enumerate(fit["vents"]):
+        cut = Pos(horizontal, vertical, ceiling+wall/2)*Box(length, breadth, wall+2)
         lid = opening_cut(lid,cut,f"散热孔 {index+1}")
+    if len(fit["vents"]) < params["vents"]:
+        notes.append(f"顶面空间不足，散热孔实际布置 {len(fit['vents'])}/{params['vents']}，请调整窗口或孔数")
     groups["base"]["Base"] = bottom
     groups["lid"]["Cover"] = lid
     notes.append("上盖锁合方式和实物公差待确认")
 
 
-def geometry(data, params, full, replacements, check=lambda: None):
-    board, evidence, notes = pcba(data, params, params["stand"], replacements, check)
+def geometry(data, params, full, replacements, check=lambda: None, board_cache=None, fit=None):
+    if board_cache is None:
+        bounds = {}
+        board, evidence, notes = pcba(data, params, params["stand"], replacements, check, bounds=bounds)
+    else:
+        board, evidence, notes = board_cache["parts"]
+        bounds = board_cache["bounds"]
+        notes = list(notes)
     groups = {key:{} for key in ["base", *TITLES]}
     groups["board"] = board
     tools = {}
     if full:
-        housing(data, params, groups, notes, tools)
+        if fit is None:
+            fit = {}
+        fit.update(shell_fit(data,params,bounds))
+        housing(data, params, groups, notes, tools, bounds, fit)
     return {key:items for key, items in groups.items() if items}, evidence, notes, tools

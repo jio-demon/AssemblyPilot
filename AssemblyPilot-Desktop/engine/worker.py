@@ -9,6 +9,12 @@ import time
 import threading
 import queue
 
+if __name__ == "__main__":
+    from pilot_limits import Budget
+    budget = Budget()
+else:
+    budget = None
+
 from analysis import Inputs, find_project, location, mesh, positive, read, save, scenarios, signature, ROLES
 from review import export, summary, differences
 from assist import design, match_catalog, settings, suggestions
@@ -17,7 +23,7 @@ from pilot_api import Service
 from pilot_skills import SkillStore
 from pilot_workspace import Workspace
 
-STORE = Path(os.environ["LOCALAPPDATA"])/"AssemblyPilot-AI-0.4"
+STORE = Path(os.environ["LOCALAPPDATA"])/"AssemblyPilot-AI-0.6"
 SETTINGS = STORE/"projects.json"
 
 
@@ -56,6 +62,8 @@ class Session:
     def cancel_check(self):
         if self.cancel.is_set():
             raise ValueError("已停止任务，保留上次完成的版本")
+        if budget:
+            budget.check(emit)
 
     def projects(self):
         recent = list(self.settings)
@@ -214,7 +222,10 @@ class Session:
                     self.service.configure(request)
                     emit("aiInfo",text="配置已清除" if request.get("clear") else "设置已保存，可测试连接")
                 elif action=="aiTest":
-                    reply, mode = self.service.ask('仅返回 JSON 对象 {"summary":"OK"}',"JSON connection test",self.cancel_check)
+                    test = Service(STORE)
+                    if "address" in request:
+                        test.config = self.service.settings(request)
+                    reply, mode = test.ask('仅返回 JSON 对象 {"summary":"OK"}',"JSON connection test",self.cancel_check)
                     if not reply.get("summary"):
                         raise ValueError("模型未返回测试结果")
                     emit("aiInfo",text=f"连接成功 · {mode} · 工程资料使用文本摘要")
@@ -239,7 +250,7 @@ class Session:
                 if action in ("aiSettings","aiStart","aiConfig") or action.startswith("aiSkill"):
                     emit("aiSettings", config=self.service.public(), skills=self.skills.list())
             except Exception as error:
-                if self.workspace and action in ("aiRun","aiManual","aiReplace") and self.ready:
+                if self.workspace and action in ("aiRun","aiManual","aiReplace","aiFit","aiTrial","aiImportParts","aiParts","aiIdentify") and self.ready:
                     self.workspace.show()
                 emit("aiError",text=str(error)[:350] or "任务失败")
             finally:
@@ -363,6 +374,13 @@ def main():
                 break
             request, app.cancel = item
             last_error = ""
+            if budget and request["action"] in ("open","case","aiStart","aiTrial","aiImportParts","aiParts","aiIdentify","aiBoardOnly","aiRun","aiExport","aiManual","aiFit","aiReplace"):
+                try:
+                    budget.check(emit,True)
+                except ValueError as error:
+                    emit("aiDone")
+                    emit("error", text=str(error))
+                    continue
             app.handle(request)
         except Exception as error:
             text = str(error)[:350] or type(error).__name__

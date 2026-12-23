@@ -84,6 +84,21 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(len(self.server.requests),0)
         return self.app.workspace
 
+    def test_batch_http(self):
+        space = self.start()
+        key = Path("../AssemblyPilot-R03/stage0/STEP/08a_key.step").resolve()
+        self.server.replies.append((200,dict(summary="按键配合",patch={"M01":dict(role="button",target="SW1",yaw=0,reason="开关") })))
+        self.command("aiImportParts",paths=[str(key)],remote=True)
+        self.assertTrue(space.candidate)
+        record = space.load(space.candidate)
+        self.assertEqual(record["trial"]["poses"]["M01"]["target"],"SW1")
+        self.assertEqual(record["trial"]["batch"][0]["role"],"button")
+        self.assertEqual(len(self.server.requests),1)
+        content = self.server.requests[0]["messages"][1]["content"]
+        self.assertNotIn("ISO-10303",content)
+        self.assertNotIn("AssemblyPilot-R03",content)
+        self.assertTrue(json.loads(content)["parts"]["M01"]["axes"])
+
     def test_lan_http(self):
         for host in ("localhost","127.0.0.1","[::1]","10.0.0.1","10.255.255.254",
                      "172.16.0.1","172.31.255.254","192.168.1.100","[fd12::10]"):
@@ -111,6 +126,11 @@ class PilotTests(unittest.TestCase):
 
     def test_transport(self):
         api = Service(worker.STORE)
+        saved = api.file.read_bytes()
+        self.server.replies.append((200,dict(summary="OK")))
+        self.command("aiTest",**dict(self.config,model="temporary-model"))
+        self.assertEqual(self.server.requests[-1]["model"],"temporary-model")
+        self.assertEqual(api.file.read_bytes(),saved)
         self.assertNotIn(self.server.key,api.file.read_text())
         for url in ("http://example.org","https://user:pw@example.org","https://example.org?key=abc"):
             with self.assertRaises(ValueError):
@@ -303,6 +323,104 @@ class PilotTests(unittest.TestCase):
         invalid = merge(space.data,params,dict(openings={"J1":dict(face="left",dx=300)}))
         with self.assertRaisesRegex(ValueError,"开孔位置"):
             geometry(space.data,invalid,True,{})
+
+    def test_smart_shell(self):
+        self.app.open(find_project(Path("../AssemblyPilot-R03")),"C2")
+        self.command("aiStart",snapshot=self.app.inputs.all_key)
+        space = self.app.workspace
+        self.command("aiManual",patch={},full=True)
+        first = space.load(space.candidate)
+        self.assertGreater(first["blocked"],0)
+        self.assertIn("side",first["report"]["fit"]["required"])
+        self.command("aiAccept")
+        self.command("aiLock",locks=["side","openings"])
+        self.command("aiFit")
+        locked = space.load(space.candidate)
+        self.assertEqual(locked["params"]["side"],2)
+        self.assertTrue(locked["designNotes"])
+        self.command("aiChoose",id="")
+        self.command("aiLock",locks=[])
+        with patch("pilot_workspace.pcba",side_effect=AssertionError("重复建板")):
+            self.command("aiFit")
+        fitted = space.load(space.candidate)
+        self.assertEqual(first["meshes"]["board"],fitted["meshes"]["board"])
+        self.assertEqual(space.state["current"],first["id"])
+        self.assertGreaterEqual(fitted["params"]["side"],3.15)
+        self.assertFalse(fitted["blocked"] or fitted["unchecked"],fitted["report"]["issues"])
+        self.assertNotIn("side",fitted["report"]["fit"]["required"])
+        self.assertFalse(self.server.requests)
+        self.assertFalse(list(space.root.rglob("*.step")))
+        self.assertTrue(any(kind=="aiState" and "board" in payload["shared"] for kind,payload in self.events))
+        self.assertFalse(any(kind=="aiMesh" and payload["role"]=="board" for kind,payload in self.events))
+
+    def test_fit_budget_and_cache(self):
+        space = self.start()
+        self.command("aiManual",patch=dict(side=.3,shellTol=.2,placementTol=.2,pcbTol=.1),full=True)
+        record = space.load(space.candidate)
+        fit = record["report"]["fit"]
+        self.assertAlmostEqual(fit["rows"][0]["loss"],.5)
+        self.assertLess(fit["rows"][0]["worst"],0)
+        self.assertTrue(fit["rows"][0]["risk"])
+        self.assertEqual(sum(row["name"]=="螺钉径向" for row in fit["rows"]),4)
+        self.command("aiManual",True,patch=dict(pcbTol=-.2))
+        self.server.replies.append((200,dict(summary="取消偏差",patch=dict(shellTol=0))))
+        self.command("aiRun",True,task="optimize")
+        self.assertEqual(space.candidate,record["id"])
+        self.command("aiFit")
+        fitted = space.load(space.candidate)
+        self.assertEqual(fitted["report"]["fit"]["required"],{})
+        self.command("aiManual",patch=dict(stand=7))
+        raised = space.load(space.candidate)
+        self.assertNotEqual(raised["meshes"]["board"],record["meshes"]["board"])
+        self.command("aiChoose",id=record["id"])
+        destination = self.root/"previous.zip"
+        self.command("aiExport",path=str(destination))
+        with ZipFile(destination) as archive:
+            import hashlib
+            contents = json.loads(archive.read("仅供评审.json"))
+            self.assertEqual(contents["report"]["fit"],fit)
+            for name,sha in contents["files"].items():
+                self.assertEqual(hashlib.sha256(archive.read(name)).hexdigest(),sha)
+
+    def test_vent_keepouts(self):
+        from pilot_fit import separation, vent_layout
+        obstacle = [0,0,15,10]
+        slots = vent_layout((0,0),(54,32),6,[obstacle],1)
+        self.assertEqual(len(slots),6)
+        for index, slot in enumerate(slots):
+            self.assertTrue(all(separation(slot,other)>=1 for other in [obstacle,*slots[:index]]))
+        self.assertFalse(vent_layout((0,0),(10,8),3,[obstacle],1))
+
+    def test_spatial_filter(self):
+        from itertools import combinations
+        from build123d import Box, Pos
+        from pilot_verify import nearby
+        boxes = {index:(Pos(index%6,index//4,index%2)*Box(2.1,1.2,1)).bounding_box() for index in range(25)}
+        expected = {frozenset((first,second)) for first,second in combinations(boxes,2)
+                    if abs(first%6-second%6)<2.1 and abs(first//4-second//4)<1.2}
+        self.assertEqual(set(map(frozenset,nearby(boxes,boxes))),expected)
+
+    def test_preview_position_and_winding(self):
+        import base64
+        import numpy as np
+        from build123d import Box, Pos, Rot
+        from analysis import mesh_parts
+        part = Pos(1,2,3)*Rot(0,0,30)*Box(1,2,3)
+        result = mesh_parts([("Test",part)],lambda:None)[0]
+        points = np.frombuffer(base64.b64decode(result["positions"]),"<f4").reshape(-1,3)
+        faces = np.frombuffer(base64.b64decode(result["triangles"]),"<u4").reshape(-1,3)
+        self.assertTrue(np.allclose(points.min(axis=0),tuple(part.bounding_box().min)))
+        self.assertTrue(np.allclose(points.max(axis=0),tuple(part.bounding_box().max)))
+        self.assertAlmostEqual(np.linalg.det(points[faces]).sum()/6,part.volume,places=4)
+
+    def test_cavity_filter_matches_full_check(self):
+        space = self.start()
+        for patch in (dict(),dict(radius=12,side=.2),dict(openings={"J1":dict(face="left")})):
+            params = merge(space.data,space.initial,patch)
+            fit = {}
+            groups,_,_,tools = geometry(space.data,params,True,{},fit=fit)
+            args = (groups,tools,params["order"],params["driver"])
+            self.assertEqual(verify(*args)["issues"],verify(*args,fit=fit)["issues"])
 
     def test_native(self):
         inputs = worker.Inputs(self.project,{},worker.STORE)

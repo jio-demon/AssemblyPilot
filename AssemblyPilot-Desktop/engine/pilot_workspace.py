@@ -1,16 +1,18 @@
 from copy import deepcopy
 from datetime import datetime
 import json
-import hashlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from analysis import Inputs, digest, mesh, read, save, signature
-from board_model import enrich, estimate, real_parts
+from analysis import Inputs, digest, mesh_parts, read, save, signature
+from board_model import enrich, estimate, pcba, real_parts
 from pilot_cad import DEFAULT, LIMITS, default_openings, geometry, merge
+from pilot_fit import TOLERANCES, suggest
 from pilot_verify import verify, write_models
+from pilot_parts import ROLES, manage, recognize
+from pilot_trial import solve, rebuild, checkpoint
 import pcb_change
 
 
@@ -27,7 +29,8 @@ radius 圆角、screw 公称直径、driver 批杆直径、vents 整数孔数、
 brackets 数组每项为 [中心X,中心Y,底高,长,宽,高,孔径]。order 是原六组完整排列，螺母从下方预装，其余从上方。
 openings 按位号局部更新，对象含 face(top/bottom/left/right/front/back/internal)，type(rect/round/key/light/knob)，
 可选 width,height,dx,dy,plugWidth,plugHeight,travel。侧孔只用 rect，键帽、导光柱、旋钮只用 top。
-verify 仅允许 order。优化先换序再调整结构，不能缩小器件或工具来消除冲突。不确定或不能满足时解释并返回空 patch。"""
+verify 仅允许 order。fit 是最坏情况公差预算，优先消除干涉并参考 required 消减余量不足。
+禁止修改 shellTol、pcbTol、placementTol、clearance。优化先换序再调整结构，不能缩小器件或工具来消除冲突。不确定或不能满足时解释并返回空 patch。"""
 
 
 def prepare(inputs, data):
@@ -78,9 +81,11 @@ class Workspace:
         self.app, self.store, self.emit = app, store, emit
         self.data = prepare(app.inputs, app.data)
         self.snapshot = self.data["snapshot"]
-        engines = [digest(Path(__file__).with_name(name+".py")) for name in ("pilot_cad","board_model","pilot_verify","pilot_workspace")]
-        self.root = store/"models"/signature([self.data["project"], self.snapshot, engines])
+        engines = [digest(Path(__file__).with_name(name+".py")) for name in ("pilot_cad","board_model","pilot_verify","pilot_workspace","pilot_fit","analysis","pilot_parts","pilot_trial")]
+        self.root = store/"models"/signature([self.data["project"], self.snapshot, engines])[:32]
         self.index = self.root/"index.json"
+        self.batch = read(self.root/"batch.json") if (self.root/"batch.json").is_file() else []
+        self.undo_batches = []
         self.state = read(self.index) if self.index.exists() else dict(history=[],current="",locks=[])
         self.token = uuid4().hex
         self.candidate = ""
@@ -97,6 +102,7 @@ class Workspace:
             size = [round(value,4) for value in node.bounding_box().size] if node is not None else estimate(ref,item)
             self.catalog[ref] = dict(size=size,source=status if node is not None else status+" · 封装估算",review=True)
         self.last_shown = None
+        self.board_cache = None
 
     def guard(self):
         self.app.cancel_check()
@@ -107,54 +113,86 @@ class Workspace:
     def load(self, ident):
         if not ident:
             return dict(id="",params=self.initial,full=False,replacements={},evidence=self.catalog,notes=self.notes)
-        if not any(item["id"]==ident for item in self.state["history"]):
+        entry = next((item for item in self.state["history"] if item["id"]==ident),None)
+        if not entry:
             raise ValueError("候选不属于当前工程版本")
-        record = read(self.root/ident/"record.json")
-        for name, sha in record["files"].items():
-            if digest(self.root/ident/name)!=sha:
-                raise ValueError("缓存模型已变化，请重新生成")
+        path = self.root/ident/"record.json"
+        if digest(path)!=entry["recordHash"]:
+            raise ValueError("候选记录已改变，请重新生成")
+        record = read(path)
+        if record["snapshot"]!=self.snapshot or record["id"]!=ident:
+            raise ValueError("候选与当前输入不一致")
         return record
+
+    def preview(self, record, role):
+        sha = record["meshes"][role]
+        path = self.root/"meshes"/(sha+".json")
+        if not path.is_file() or digest(path)!=sha:
+            raise ValueError("预览网格已变化，请重新生成")
+        parts = read(path)
+        labels = [label for label,group in record["report"]["byLabel"].items() if group==role]
+        if labels!=[part["label"] for part in parts]:
+            raise ValueError("预览实体与分组不一致")
+        return parts
 
     def show(self):
         record = self.load(self.candidate or self.state["current"])
         self.token = uuid4().hex
         public = {key:value for key,value in record.items() if key!="replacements"}
-        self.emit("aiState", token=self.token, record=public, **self.state, candidate=self.candidate,
+        baseline = self.load(self.state["current"]) if self.candidate and self.state["current"] else None
+        shared = [role for role, sha in record.get("meshes",{}).items()
+                  if baseline and baseline["meshes"].get(role)==sha]
+        board_sha = record.get("meshes",{}).get("board")
+        reuse = bool(self.last_shown and board_sha and board_sha==self.last_board_sha)
+        self.emit("aiState", token=self.token, record=public, **self.state, candidate=self.candidate, shared=shared,
+                  reuseBoard=reuse,batch=self.batch,roles=ROLES,canUndoBatch=bool(self.undo_batches),
+                  canResume=bool(checkpoint(self,record)),
                   proposal=self.proposal, copy=self.copy, dialogue=self.dialogue, board=self.data["board"],
                   limits=LIMITS, notes=self.notes, replaced=list(record["replacements"]))
         if record["id"]!=self.last_shown:
-            if self.candidate and self.state["current"]:
-                baseline = self.load(self.state["current"])
-                for name,sha in baseline["files"].items():
-                    if name!="Assembly.step":
-                        self.emit("aiBaseline",id=record["id"],role=name[:-5],
-                                  parts=mesh(self.root/baseline["id"]/name,sha,self.store))
-            if record["id"]:
-                for name, sha in record["files"].items():
-                    if name!="Assembly.step":
-                        role = name[:-5]
-                        parts = mesh(self.root/record["id"]/name, sha, self.store)
-                        labels = [label for label,group in record["report"]["byLabel"].items() if group==role]
-                        if len(labels)!=len(parts):
-                            raise ValueError("预览实体与分组数量不一致")
-                        self.emit("aiMesh", id=record["id"],role=role,
-                                  parts=[dict(part,label=label) for part,label in zip(parts,labels)])
+            for role in sorted(record.get("meshes",{}),key=lambda name:name=="board"):
+                if role=="board" and reuse:
+                    continue
+                self.emit("aiMesh", id=record["id"],role=role,parts=self.preview(record,role))
+            if baseline:
+                for role in baseline["meshes"]:
+                    if role not in shared:
+                        self.emit("aiBaseline",id=record["id"],role=role,parts=self.preview(baseline,role))
             self.last_shown = record["id"]
+            self.last_board_sha = board_sha
 
     def persist(self, **changes):
         state = dict(self.state,**changes)
         save(self.index,state)
         self.state = state
 
-    def build(self, previous, params, full, replacements, meta):
-        self.guard()
-        self.emit("aiProgress",text=f"构建实体 · {len(self.catalog)} 个器件")
+    def board_parts(self, params, replacements):
         paths = {ref:self.root/"parts"/sha for ref,sha in replacements.items()}
         if any(digest(path)!=replacements[ref] for ref,path in paths.items()):
             raise ValueError("替换模型已变化")
-        groups, evidence, notes, tools = geometry(self.data,params,full,paths,self.app.cancel_check)
+        key = signature([params[name] for name in ("stand","sizes","sources","confirmed")]+[replacements])
+        if self.board_cache is None or key!=self.board_cache["key"]:
+            self.emit("aiProgress",text=f"构建主板 · {len(self.catalog)} 个器件")
+            bounds = {}
+            parts = pcba(self.data,params,params["stand"],paths,self.app.cancel_check,
+                         (self.original,self.notes),bounds)
+            self.board_cache = dict(key=key,parts=parts,bounds=bounds)
+        else:
+            self.emit("aiProgress",text="复用主板实体与包围盒")
+        return self.board_cache
+
+    def build(self, previous, params, full, replacements, meta):
+        self.guard()
+        cache = self.board_parts(params,replacements)
+        fit = {}
+        groups, evidence, notes, tools = geometry(self.data,params,full,{},board_cache=cache,fit=fit)
+        notes.extend(meta.get("designNotes",[]))
         self.emit("aiProgress",text="检查干涉、装入路径与工具空间")
-        report = verify(groups,tools,params["order"],params["driver"],self.app.cancel_check)
+        report = verify(groups,tools,params["order"],params["driver"],self.app.cancel_check,cache,evidence,fit)
+        report["fit"] = fit or None
+        return self.commit(previous,params,full,replacements,meta,groups,cache,evidence,notes,report)
+
+    def commit(self,previous,params,full,replacements,meta,groups,cache,evidence,notes,report,trial=None):
         self.guard()
         ident = uuid4().hex
         changes = {key:dict(before=previous["params"][key],after=value) for key,value in params.items()
@@ -163,23 +201,46 @@ class Workspace:
             changes["full"] = dict(before=previous["full"],after=full)
         if replacements!=previous["replacements"]:
             changes["STEP"] = dict(before=previous["replacements"],after=replacements)
+        if trial or previous.get("trial"):
+            old = previous.get("trial",{}).get("poses",{})
+            new = trial["poses"] if trial else {}
+            def detail(group,poses):
+                return {item["id"]:dict(poses[item["id"]],name=item["name"],sha=item["sha"])
+                        for item in group.get("batch",[])}
+            old = detail(previous.get("trial",{}),old)
+            new = detail(trial or {},new)
+            for label in sorted(old.keys()|new.keys()):
+                if old.get(label)!=new.get(label):
+                    changes[label] = dict(before=old.get(label),after=new.get(label))
+        fit = report.get("fit") or {}
         header = dict(id=ident,parent=previous["id"],date=datetime.now().isoformat(timespec="seconds"),
-                      blocked=report["blocked"],unchecked=report["unchecked"],**meta)
-        self.root.mkdir(parents=True,exist_ok=True)
+                      blocked=report["blocked"],unchecked=report["unchecked"],risks=fit.get("risks",0),
+                      fitCount=len(fit.get("rows",[])),**meta)
+        (self.root/"meshes").mkdir(parents=True,exist_ok=True)
         with TemporaryDirectory(dir=self.root) as tmp:
             folder = Path(tmp)/"models"
-            reuse = {}
-            if previous["id"]:
-                if not changes.keys() & {"stand","sizes","STEP"}:
-                    reuse["board"] = self.root/previous["id"]/"board.step"
-                if not changes.keys()-{"confirmed","sources","order","driver"}:
-                    reuse.update({role:self.root/previous["id"]/(role+".step") for role in groups})
-            self.emit("aiProgress",text="导出分组及整机 STEP，回读核对实体和位置")
-            files = write_models(folder,groups,reuse,self.app.cancel_check,self.store)
-            record = dict(**header,params=params,full=full,files=files,report=report,notes=notes,
+            meshes = {}
+            self.emit("aiProgress",text="生成预览网格 · 导出时再写入并回读 STEP")
+            for role, items in groups.items():
+                if role=="board" and "mesh" in cache:
+                    path = self.root/"meshes"/(cache["mesh"]+".json")
+                    if path.is_file() and digest(path)==cache["mesh"]:
+                        meshes[role] = cache["mesh"]
+                        continue
+                path = Path(tmp)/(role+".json")
+                save(path,mesh_parts(items.items(),self.app.cancel_check,500000 if role=="mechanical" else None))
+                sha = digest(path)
+                path.replace(self.root/"meshes"/(sha+".json"))
+                meshes[role] = sha
+                if role=="board":
+                    cache["mesh"] = sha
+            record = dict(**header,params=params,full=full,meshes=meshes,report=report,notes=notes,
                           evidence=evidence,changes=changes,replacements=replacements,release=False,
                           snapshot=self.snapshot, unit="mm", sources=self.data["board"]["source"])
+            if trial:
+                record["trial"] = trial
             save(folder/"record.json",record)
+            header["recordHash"] = digest(folder/"record.json")
             self.guard()
             folder.rename(self.root/ident)
         self.persist(history=[header,*self.state["history"]])
@@ -197,8 +258,9 @@ class Workspace:
         return dict(task=task, request=request.get("text","")[:8000], selected=request.get("ref",""),
                     history=self.dialogue[-6:], board=board, schematic=pages, bom=self.data["bom"], drc=self.data["drc"],
                     params=previous["params"], limits=LIMITS, locked=self.state["locks"],
+                    mechanical=previous.get("trial",{}).get("poses",{}),
                     parts=previous["evidence"], notes=previous["notes"], issues=previous.get("report",{}).get("issues",[])[:100],
-                    stepRefs=sorted(self.original.keys()-{"PCB"}))
+                    fit=previous.get("report",{}).get("fit"),stepRefs=sorted(self.original.keys()-{"PCB"}))
 
     def run(self, request, previous):
         task = request["task"]
@@ -237,7 +299,7 @@ class Workspace:
                 if not isinstance(patch,dict):
                     raise ValueError("模型需要返回 patch 参数对象")
                 permitted = ({"sizes","sources"} if task in ("parts","board") else {"order"} if task=="verify"
-                             else DEFAULT.keys()-{"sizes","sources","confirmed"})
+                             else DEFAULT.keys()-{"sizes","sources","confirmed","shaftGap","cornerPads"}-TOLERANCES.keys())
                 if task=="optimize":
                     permitted -= {"driver","screw","nuts","washers","mount"}
                 if patch.keys()-permitted:
@@ -258,28 +320,39 @@ class Workspace:
                 previous = self.build(previous,params,full,previous["replacements"],dict(meta,summary=summary,mode=mode))
                 attempted.append(dict(id=previous["id"],blocked=previous["blocked"],unchecked=previous["unchecked"]))
             self.dialogue.append(dict(task=task,question=context["request"],answer=summary,mode=mode))
-            if task!="optimize" or not previous["report"]["issues"]:
+            if task!="optimize" or not (previous["report"]["issues"] or previous["report"]["fit"]["required"]):
                 break
         if attempted and task=="optimize":
             choices = [self.load(item["id"]) for item in attempted]
             if first["full"]:
                 choices.insert(0,first)
-            best = min(choices,key=lambda item:(item["blocked"]+item["unchecked"],item["blocked"]))
+            best = min(choices,key=lambda item:(item["blocked"]+item["unchecked"],item["blocked"],item["risks"]))
             self.candidate = best["id"] if best["id"]!=self.state["current"] else ""
-            self.dialogue.append(dict(task=task,answer=f"尝试 {len(attempted)} 轮，保留冲突和未检查项合计最少的版本。其余可在历史查看。"))
+            self.dialogue.append(dict(task=task,answer=f"尝试 {len(attempted)} 轮，优先减少冲突和未检查项，同等条件下选择公差风险较少的版本。"))
 
     def export(self, path, record):
         if not record["id"] or path.suffix.lower()!=".zip":
             raise ValueError("请先生成模型并选择 ZIP")
         with TemporaryDirectory(dir=path.parent) as temp:
+            params = record["params"]
+            cache = self.board_parts(params,record["replacements"])
+            if record.get("trial"):
+                trial = record["trial"]
+                parts,evidence,_ = cache["parts"]
+                groups = dict(board=parts,mechanical=rebuild(self.root,trial["batch"],trial["poses"]))
+            else:
+                groups, evidence, _, _ = geometry(self.data,params,record["full"],{},board_cache=cache)
+            if evidence!=record["evidence"] or {label:role for role,items in groups.items() for label in items}!=record["report"]["byLabel"]:
+                raise ValueError("重建结果与候选不一致，请重新验证")
+            folder = Path(temp)/"models"
+            files = write_models(folder,groups,self.app.cancel_check,lambda text:self.emit("aiProgress",text=text))
             archive = Path(temp)/"review.zip"
             with ZipFile(archive,"w",ZIP_DEFLATED) as target:
-                for name,sha in record["files"].items():
-                    content = (self.root/record["id"]/name).read_bytes()
-                    if hashlib.sha256(content).hexdigest()!=sha:
-                        raise ValueError("文件摘要不符")
-                    target.writestr(name,content)
-                target.writestr("仅供评审.json",json.dumps(record,indent=2,ensure_ascii=False))
+                for name in files:
+                    self.app.cancel_check()
+                    target.write(folder/name,name)
+                confirmed = self.state.get("reviews",{}).get(record["id"],[])
+                target.writestr("仅供评审.json",json.dumps(dict(record,files=files,mechanicalConfirmed=confirmed),indent=2,ensure_ascii=False))
                 target.write(Path(__file__).resolve().parents[1]/"THIRD_PARTY_NOTICES.md","THIRD_PARTY_NOTICES.md")
             self.guard()
             archive.replace(path)
@@ -291,8 +364,67 @@ class Workspace:
             raise ValueError("界面版本已变化，请重新选择")
         action = request["action"]
         previous = self.load(self.candidate or self.state["current"])
-        if action=="aiRun":
+        if previous.get("trial") and (action in ("aiManual","aiFit","aiReplace") or
+                                      action=="aiRun" and request["task"]!="analyze"):
+            raise ValueError("当前为导入件试装。请在试装页调整，或先返回参数建模")
+        if action in ("aiImportParts","aiParts","aiIdentify","aiRestoreParts"):
+            undo = request.get("op")=="undo"
+            if undo:
+                if not self.undo_batches:
+                    raise ValueError("没有可撤销的批次操作")
+                batch = self.undo_batches[-1]
+            elif action=="aiIdentify":
+                if not self.batch:
+                    raise ValueError("请先导入零件")
+                self.emit("aiProgress",text="AI 识别零件角色和配合目标")
+                specs,summary,_ = recognize(self.app.service,self.batch,self.data["board"],request,None,self.app.cancel_check)
+                batch = [dict(item,spec=specs[item["id"]]) for item in self.batch]
+                self.emit("aiInfo",text=summary)
+            elif action=="aiRestoreParts":
+                batch = previous["trial"]["batch"]
+            else:
+                batch = manage(self.root,self.batch,self.data["board"],request,self.app.cancel_check,
+                               lambda text:self.emit("aiProgress",text=text))
+                if request.get("op")=="copy":
+                    label = request["ids"][0]
+                    trial = previous.get("trial",{})
+                    pose = trial.get("poses",{}).get(label)
+                    original = next(item for item in self.batch if item["id"]==label)
+                    if pose and original in trial["batch"]:
+                        for item in batch[len(self.batch):]:
+                            item["spec"] = dict(role=pose["role"],yaw=pose["angles"][2],reason="复制已试装零件，重新配对")
+            self.guard()
+            save(self.root/"batch.json",batch)
+            if undo:
+                self.undo_batches.pop()
+            elif self.batch!=batch:
+                self.undo_batches = [*self.undo_batches[-9:],self.batch]
+            self.batch = batch
+            if action=="aiImportParts" and request.get("remote") is True:
+                action = "aiTrial"
+                request = dict(request,manual={})
+            else:
+                self.show()
+                return
+        if action=="aiBoardOnly":
+            self.build(previous,previous["params"],False,previous["replacements"],dict(task="manual",summary="返回主板参数建模"))
+        elif action=="aiTrial":
+            params = previous["params"]
+            cache = self.board_parts(params,previous["replacements"])
+            groups,report,result = solve(self,self.batch,params,cache,request)
+            _,evidence,notes = cache["parts"]
+            meta = dict(task="trial",summary=result.pop("summary"),model=result.pop("model"))
+            self.commit(previous,params,True,previous["replacements"],meta,groups,cache,evidence,
+                        [*notes,"机械件按刚体试装，位姿与配合需人工核对。未验证螺纹、线束或工具可达性。"],report,result)
+            save(self.root/"trial-progress.json",{})
+        elif action=="aiRun":
             self.run(request,previous)
+        elif action=="aiFit":
+            params = previous["params"]
+            cache = self.board_parts(params,previous["replacements"])
+            patch, notes = suggest(self.data,params,cache["bounds"],self.state["locks"])
+            params = merge(self.data,params,patch,self.state["locks"])
+            self.build(previous,params,True,previous["replacements"],dict(task="fit",summary="智能外壳与自动避让",designNotes=notes))
         elif action=="aiManual":
             params = merge(self.data,previous["params"],request["patch"],self.state["locks"],True)
             replacements = previous["replacements"].copy()
@@ -323,10 +455,27 @@ class Workspace:
             self.load(request["id"])
             self.candidate = request["id"] if request["id"]!=self.state["current"] else ""
         elif action=="aiAccept" and self.candidate:
+            if request.get("id",self.candidate)!=self.candidate:
+                raise ValueError("候选已改变，请重新确认")
             self.persist(current=self.candidate)
             self.candidate = ""
+        elif action=="aiReviewPart" and previous.get("trial"):
+            label = request["label"]
+            if request["id"]!=previous["id"] or label not in previous["trial"]["poses"]:
+                raise ValueError("零件或版本已变化")
+            reviews = self.state.get("reviews",{}).copy()
+            confirmed = set(reviews.get(previous["id"],[]))
+            if request["confirmed"] is True:
+                confirmed.add(label)
+            else:
+                confirmed.discard(label)
+            reviews[previous["id"]] = sorted(confirmed)
+            self.persist(reviews=reviews)
         elif action=="aiExport":
-            self.export(Path(request["path"]),previous)
+            ident = request.get("id",previous["id"])
+            if not ident or ident not in (previous["id"],self.state["current"]):
+                raise ValueError("导出目标已改变，请重新选择")
+            self.export(Path(request["path"]),self.load(ident))
         elif action=="aiApply" and self.proposal and self.proposal["base"]==previous["id"]:
             if self.proposal["source"]!=self.app.inputs.sources or request["confirmed"] is not True:
                 raise ValueError("需重新确认原板变更")
@@ -338,8 +487,10 @@ class Workspace:
                     data = prepare(inputs,inputs.data())
                     params = dict(previous["params"],confirmed=[])
                     paths = {ref:self.root/"parts"/sha for ref,sha in previous["replacements"].items()}
-                    groups, evidence, notes, tools = geometry(data,params,previous["full"],paths)
-                    report = verify(groups,tools,params["order"],params["driver"])
+                    fit = {}
+                    groups, evidence, notes, tools = geometry(data,params,previous["full"],paths,fit=fit)
+                    report = verify(groups,tools,params["order"],params["driver"],evidence=evidence,fit=fit)
+                    report["fit"] = fit or None
                     self.copy.update(report=report,notes=notes,parts=evidence,
                                      boardSource="客户端 STEP" if "PCB" in real_parts(data)[0] else "参数板")
                 except Exception as error:
