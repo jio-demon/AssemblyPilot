@@ -153,7 +153,26 @@ partial class Pilot : Form
                 {"pick", "嘉立创 EDA 工程|*.eprj3"}, {"model", "STEP 三维模型|*.step;*.stp"},
                 {"bom", "物料表|*.xlsx;*.csv"}, {"capture", "嘉立创 EDA 客户端|lceda-pro.exe"}
             };
-            if (action == "aiImportParts") {
+            if (action.StartsWith("curve")) {
+#if CONTOUR_TEST
+                ChooseTestFile(request, action);
+#else
+                if (action=="curveOpen" || action=="curveDevices" || action=="curveParts" || action=="curveReplace") {
+                    using (var picker = new OpenFileDialog { RestoreDirectory=true, Multiselect=action=="curveParts",
+                        Filter=action=="curveOpen" ? "装配工程或 EDA 单板|*.apilot;*.eprj3" : "同基准 STEP|*.step;*.stp" }) {
+                        if (picker.ShowDialog(this)!=DialogResult.OK) { Notify("curveDone",""); return; }
+                        if (picker.Multiselect) request["paths"]=picker.FileNames;
+                        else request["path"]=picker.FileName;
+                    }
+                } else if (action=="curveSave" || action=="curveExport") {
+                    using (var picker = new SaveFileDialog { RestoreDirectory=true,
+                        Filter=action=="curveSave" ? "可编辑工程|*.apilot" : "静态评审包|*.zip" }) {
+                        if (picker.ShowDialog(this)!=DialogResult.OK) { Notify("curveDone",""); return; }
+                        request["path"]=picker.FileName;
+                    }
+                }
+#endif
+            } else if (action == "aiImportParts") {
                 if (request.ContainsKey("drop")) {
                     var paths = new List<string>();
                     foreach (var item in args.AdditionalObjects) {

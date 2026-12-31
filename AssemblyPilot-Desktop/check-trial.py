@@ -50,6 +50,82 @@ class TrialTests(unittest.TestCase):
     def call(self,action,**kwargs):
         self.space.handle(dict(action=action,token=self.space.token,**kwargs))
 
+    def hybrid_start(self,paths):
+        self.space = worker.Workspace(self.app,self.root/self._testMethodName,worker.emit)
+        self.call("aiImportParts",paths=list(map(str,paths)))
+        self.call("aiTrial",single=True)
+        return self.space.load(self.space.candidate)
+
+    def test_hybrid(self):
+        folder = self.root/"kit"
+        models = folder/"Parts"
+        models.mkdir(parents=True)
+        sleeve = Cylinder(2.5,6)-Cylinder(1.5,7)
+        for index in range(4):
+            export_step(sleeve,models/f"Spacer-{index+1}.step")
+        initial = self.hybrid_start(sorted(models.glob("*.step")))
+        self.assertIn("Cover",initial["report"]["integrity"]["missing"])
+        self.call("aiComplete",id=initial["id"],mode="kit")
+        result = self.space.load(self.space.candidate)
+        report = result["report"]
+        self.assertFalse(report["issues"],report["issues"])
+        self.assertFalse(report["integrity"]["missing"])
+        self.assertFalse(report["integrity"]["review"])
+        self.assertEqual(result["risks"],0,report["fit"])
+        self.assertEqual(result["trial"]["poses"],initial["trial"]["poses"])
+        self.assertNotIn("Spacer1",report["byLabel"])
+        self.assertTrue({"Clamp1","Nut4","Washer2","Screw4","Cover","key_SW1","Base"}<=report["byLabel"].keys())
+        self.assertEqual(result["params"]["openings"]["J1"]["face"],"top")
+        self.assertEqual(len(report["motions"]),24)
+        self.call("aiAccept")
+        output = folder/"KeyMini-review.zip"
+        self.call("aiExport",path=str(output))
+        with ZipFile(output) as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertTrue({"lid.step","mechanical.step","base.step","fasteners.step","Assembly.step"}<=set(archive.namelist()))
+            saved = json.loads(archive.read("仅供评审.json"))
+            self.assertEqual(saved["report"],report)
+            self.assertFalse(saved["release"])
+        self.call("aiTrial",single=True)
+        again = self.space.load(self.space.candidate)
+        self.assertEqual(report["byLabel"],again["report"]["byLabel"])
+        self.assertFalse(again["report"]["issues"])
+        if sample_output:
+            shutil.copytree(Path("../KeyMini"),folder/"KeyMini")
+            shutil.copyfile("混合装配.md",folder/"混合装配.md")
+            shutil.copytree(folder,sample_output)
+
+    def test_hybrid_ai(self):
+        initial = self.hybrid_start([self.spacer])
+        reply = dict(summary="补上盖和按键",parts=["Cover","key_SW1"])
+        with patch.object(self.app.service,"ask",return_value=(reply,"JSON")) as ask:
+            self.call("aiSuggestParts",id=initial["id"])
+            self.assertNotIn(str(self.root),ask.call_args.args[1])
+            self.assertEqual(initial["id"],self.space.candidate)
+            with self.assertRaisesRegex(ValueError,"确认"):
+                self.call("aiComplete",id=initial["id"],mode="ai")
+            self.call("aiComplete",id=initial["id"],mode="ai",confirmed=True)
+        result = self.space.load(self.space.candidate)
+        self.assertIn("Cover",result["report"]["byLabel"])
+        self.assertIn("Base",result["report"]["integrity"]["missing"])
+        for invalid in (["Spacer1"],["Cover"],["NoSuchPart"],["Base","Base"]):
+            with patch.object(self.app.service,"ask",return_value=(dict(reply,parts=invalid),"JSON")):
+                with self.assertRaises(ValueError):
+                    self.call("aiSuggestParts",id=result["id"])
+        with self.assertRaises(ValueError):
+            self.call("aiComplete",id=initial["id"],mode="kit")
+
+    def test_hybrid_imported(self):
+        initial = self.hybrid_start([self.tray,self.cap,self.spacer])
+        with self.assertRaisesRegex(ValueError,"贯穿锁盖"):
+            self.call("aiComplete",id=initial["id"],mode="kit")
+        self.call("aiComplete",id=initial["id"],mode="local")
+        report = self.space.load(self.space.candidate)["report"]
+        self.assertFalse({"Base","key_SW1","Spacer1"} & report["byLabel"].keys())
+        self.assertIn("Cover",report["byLabel"])
+        self.assertTrue(any("分界面" in line for line in report["integrity"]["review"]))
+        self.assertTrue(any("未露出" in line for line in report["integrity"]["review"]))
+
     def test_local(self):
         self.call("aiImportParts",paths=[str(path) for path in (self.spacer,self.cap,self.tray)])
         self.assertEqual([item["role"] for item in self.space.batch],["spacer","button","base"])

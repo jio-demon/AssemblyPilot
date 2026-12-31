@@ -4,11 +4,11 @@ import Viewer from './Viewer'
 import TrialPanel from './TrialPanel'
 import './pilot.css'
 
-const tasks:Record<string,string>={analyze:'分析工程',parts:'补齐缺件',board:'生成主板',shell:'生成壳体',assembly:'生成整机',verify:'规划与验证',optimize:'自动优化',pcb:'PCB 建议',manual:'本地修改',fit:'智能外壳',trial:'导入件试装'}
+const tasks:Record<string,string>={analyze:'分析工程',parts:'补齐缺件',board:'生成主板',shell:'生成壳体',assembly:'生成整机',verify:'规划与验证',optimize:'自动优化',pcb:'PCB 建议',manual:'本地修改',fit:'智能外壳',trial:'导入件试装',hybrid:'混合装配'}
 const roles:Record<string,string>={board:'主板组件',mechanical:'导入机械件',base:'底壳',supports:'隔柱',fasteners:'紧固件',brackets:'支架',lid:'上盖与控件',knobs:'旋钮',nuts:'螺母'}
 const fields:Record<string,string>={wall:'壁厚',side:'侧隙',top:'顶隙',stand:'隔柱高',radius:'圆角',screw:'螺钉直径',driver:'批杆直径',vents:'散热孔数',openings:'开孔',sizes:'器件尺寸',order:'装配顺序',nuts:'螺母',washers:'垫片',mount:'底部安装孔',brackets:'支架',confirmed:'确认记录',sources:'尺寸来源',full:'整机'}
 const tolerances:Record<string,string>={shellTol:'壳体偏差',pcbTol:'板件偏差',placementTol:'定位偏差',clearance:'目标净隙'}
-Object.assign(fields,tolerances,{shaftGap:'控件径向隙',cornerPads:'无孔板四角垫块'})
+Object.assign(fields,tolerances,{shaftGap:'控件径向隙',cornerPads:'无孔板四角垫块',through:'贯穿锁盖',slots:'位置清单'})
 const fmt=(values:number[])=>values.map(value=>Number(value.toFixed(3))).join(' × ')
 const toggle=(items:string[],key:string)=>items.includes(key)?items.filter(item=>item!==key):[...items,key]
 const stages=['导入工程','导入零件','AI 识别','自动配合','试组装','干涉与公差','自动优化','确认导出']
@@ -150,6 +150,7 @@ export default function Pilot({state,ai,models,parts,send,config,skills,busy,set
   const [view,changeView]=useState<Record<string,string>>({})
   const [detail,setDetail]=useState(()=>localStorage.getItem('lightPreview')==='1')
   const [section,setSection]=useState(false)
+  const [opaque,setOpaque]=useState(true)
   const [usage,setUsage]=useState<number[]>([])
   useEffect(()=>{if(resources)setUsage(old=>[...old.slice(-39),resources.private])},[resources])
   const [selected,setSelected]=useState(Object.keys(board.components)[0]||'')
@@ -242,7 +243,7 @@ export default function Pilot({state,ai,models,parts,send,config,skills,busy,set
     const yaw=(spec.yaw??pose.angles[2])-pose.angles[2]
     if(shift.some(Boolean)||yaw||!!spec.flip!==!!old.flip)draft[id]={shift,yaw,flip:!!spec.flip!==!!old.flip,angle:pose.angles[2]}
   }
-  Object.assign(pilot,{draft,view,section,detail})
+  Object.assign(pilot,{draft,view,section,detail,opaque,through:record.params.through})
   const quick=()=>{
     navigate(4)
     if(!config?.configured){settings();return}
@@ -260,6 +261,26 @@ export default function Pilot({state,ai,models,parts,send,config,skills,busy,set
     return !query||[label,names[label],item?.footprint,item?.device,item?.material.sku].some(value=>value?.toLowerCase().includes(query))
   })
   const summary=report?`${report.blocked} 处受阻 · ${report.unchecked} 项未检查${report.fit?.rows.length?` · ${report.fit.risks} 项公差风险`:''} · ${pending} 件待确认`:'导入完成 · 尚未生成候选'
+  const integrity=report?.integrity
+  const gaps=integrity?Object.keys(integrity.missing):[]
+  const completeness=integrity&&<div className="integrity aiAnswer">
+    <b>装配完整性 · {integrity.covered}/{integrity.required} 个位置已有件</b>
+    <p>{gaps.length?'缺少：'+Object.values(integrity.missing).join('、'):'已覆盖清单，不代表可制造。'}</p>
+    {integrity.review.map((reason:string)=><small key={reason}>{reason}<br/></small>)}
+    {record.trial&&tab==='验证'&&<fieldset disabled={!!busy||unverified||before||!!proposal}>
+      <p>保留导入件和位姿，按当前参数补空位。每次生成新候选。</p>
+      <button className="full" onClick={()=>send('aiComplete',{id:record.id,mode:'local'})}>按原参数补齐 · 本地</button>
+      <button className="full primary kit" disabled={!board.holes.length||Object.values<any>(record.trial.poses).some(pose=>['base','lid','screw'].includes(pose.role))}
+        onClick={()=>send('aiComplete',{id:record.id,mode:'kit'})}>贯穿锁盖 · M2 套件</button>
+      <small>套件改用 M2、压柱、垫圈、底部螺母；默认按键孔 Ø12，顶面排针开窗。已有壳体或螺钉时不可用。</small>
+      {!!gaps.length&&<><textarea rows={2} value={text} onChange={event=>setText(event.target.value)} placeholder="补件要求（发送板卡摘要、占位及缺件清单）"/>
+        <button disabled={!config?.configured} onClick={()=>send('aiSuggestParts',{id:record.id,text})}>AI 建议补件清单</button>
+        {ai.suggestion?.base===record.id&&<><p>{ai.suggestion.summary}</p>
+          <p>{ai.suggestion.parts.map((key:string)=>integrity.missing[key]).join('、')||'无新增件'}</p>
+          {!!Object.keys(ai.suggestion.openings).length&&<p>新增开孔 mm：{JSON.stringify(ai.suggestion.openings)}</p>}
+          <button disabled={!ai.suggestion.parts.length} className="primary" onClick={()=>send('aiComplete',{id:record.id,mode:'ai',confirmed:true})}>确认补件并复验</button></>}</>}
+    </fieldset>}
+  </div>
   const smart=<button className="primary full" disabled={!!busy||dirty} onClick={()=>send('aiFit')}>智能外壳与自动避让 · 本地</button>
   const active=tab==='参数'?-1:tab==='历史'?7:tab==='验证'?5:tab==='助手'?(stage===6?6:0):stageTabs[stage]==='试装'?stage:1
   const metric=(item:any)=>item?`${item.blocked} 受阻 · ${item.unchecked} 未检查 · ${item.fitCount?`${item.risks} 公差风险`:'暂无公差结论'}`:'工程输入'
@@ -292,12 +313,15 @@ export default function Pilot({state,ai,models,parts,send,config,skills,busy,set
         onReset={()=>{setExpanded(false);setHidden([]);setConflict([]);changeView({});setSection(false)}} onExpand={()=>setExpanded(!expanded)}/>
       <div className="sceneTools">
         <button className="mini" disabled={before} onClick={()=>setSection(!section)}>{section?'退出剖切':'中心剖切'}</button>
+        <button className="mini" disabled={before} onClick={()=>setOpaque(!opaque)}>{opaque?'透明上盖':'实心上盖'}</button>
+        <button className="mini" disabled={before} onClick={()=>{setOpaque(true);setSection(false);setHidden([]);setExpanded(false);changeView({});setPlaying(false);setClock(-1);setConflict([])}}>成品视图</button>
         <button className="mini" onClick={()=>{changeView({});setHidden([])}}>全部显示</button>
       </div>
       <div className="aiCaption"><b>{proposal?'PCB 差异预览':before?'对照 · 当前方案':candidate?'候选方案':record.id?'当前方案':'工程输入'}　{(before?current:record.id).slice(0,7)}</b>
         {dirty&&<small className="trialWarn">{Object.keys(draft).length?'位姿预览 · 以零件中心近似旋转，尚未重新配合':'配合修改尚未应用'}，下方为原验证结果</small>}
         {mismatch&&<small className="trialWarn">图中仍是此前批次，请重新试装或载入图中批次</small>}
         <small>{proposal?'蓝色板框 · 橙色为目标位置':before?'对照视图，右栏数据属于候选':summary}</small>
+        {!!gaps.length&&!before&&record.full&&<button className="mini" onClick={()=>navigate(5)}>缺 {gaps.length} 项 · 查看完整性与补件</button>}
         {candidate&&!proposal&&original.board&&<button className="mini" disabled={!!busy||dirty} onClick={()=>{setClock(-1);setPlaying(false);setCompare(!before)}}>{before?'查看候选':'对照当前方案'}</button>}
         {demo&&!before&&<small className="trialWarn">演示路径存在受阻或未核实项，不能据此装配</small>}
         {duration>0&&!proposal&&!before&&<div className="row"><button className="mini" onClick={()=>{if(clock===duration)setClock(0);setPlaying(!playing)}}>{playing?<Pause/>:<Play/>}{playing?'暂停':demo?'演示回放':'回放'}</button>
@@ -358,6 +382,7 @@ export default function Pilot({state,ai,models,parts,send,config,skills,busy,set
         {tab==='试装'&&<TrialPanel {...{ai,send,config,busy,settings,text,setText,edits,selected,dirty,reviewed,before,view,changeView,stage:active,navigate,sameBatch}} setEdits={(next:any)=>{setEdits(next);setClock(-1);setPlaying(false);setCompare(false)}} focus={(label:string)=>pick('mechanical',label)} verify={()=>navigate(5)}/>}
         {tab==='参数'&&(record.trial?<><p>当前查看导入件试装。可在试装页调整角色与位姿，或生成仅含主板的新候选，再修改参数。</p><button disabled={!!busy||dirty} onClick={()=>send('aiBoardOnly')}>生成仅含主板的新候选</button></>:<Editor key={selected+record.id} {...{...ai,selected,send,busy:!!busy||dirty}}/>)}
         {tab==='验证'&&<><h3>{summary}</h3><p>仅验证当前几何与指定直线运动。保留未确认参数，不能据此放行制造。</p>
+          {completeness}
           {report?.issues.map((issue:any,index:number)=><button className="aiIssue" key={index} onClick={()=>{setCompare(false);changeView({});setConflict([issue.moving,issue.fixed]);setHidden([]);setClock(-1);setPlaying(false)}}>
             {issue.state==='blocked'?'受阻':'待核实'} · {issue.phase}<br/>{issue.moving} / {issue.fixed}　{issue.detail}
             {issue.center&&<small>首个相交区域中心　{fmt(issue.center)} mm</small>}
@@ -371,6 +396,7 @@ export default function Pilot({state,ai,models,parts,send,config,skills,busy,set
           <h3>待复核依据</h3>{[...new Set<string>([...data.notes,...record.notes])].map(note=><p key={note}>{note}</p>)}
         </>}
         {tab==='历史'&&<><h3>确认与导出</h3><p>{shown?`将导出${version}的完整模型和评审记录，隐藏与剖切不影响文件。`:'先生成候选，或在下方选择历史版本。'}</p>
+          {!before&&completeness}
           {candidate&&current&&<button className="full" disabled={!!busy||dirty||!!proposal} onClick={()=>{setPlaying(false);setClock(-1);setCompare(!before)}}>{before?'切换至候选':'切换至当前'}并查看导出目标</button>}
           {mismatch&&<button className="full" disabled={!!busy||dirty} onClick={()=>send('aiRestoreParts')}>载入该版本批次后导出</button>}
           <h3>与父版本对比</h3><p>{record.parent?.slice(0,7)||'工程输入'} → {record.id.slice(0,7)}　{record.model}</p>

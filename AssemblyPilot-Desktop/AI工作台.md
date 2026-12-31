@@ -1,4 +1,6 @@
-# AssemblyPilot AI 0.6.2 试用手册
+# AssemblyPilot AI 0.6.3 试用手册
+
+试装后可在 **干涉与公差** 请求 AI 建议缺件，确认后在本地生成候选并重新验证。操作及限制见 [混合装配](混合装配.md)。
 
 导入独立底壳、隔柱、控件等机械模型后，进入 **试装**。操作步骤、AI 资料范围与计算限制见[批量试装手册](批量试装.md)。
 
@@ -62,4 +64,4 @@ API Key 保存在 `%LOCALAPPDATA%\AssemblyPilot-AI-0.6\service.json`，使用 Wi
 
 客户端回读资料来自嘉立创 EDA 专业版 4.1.128。AI 接口以回环模拟服务覆盖 Chat Completions、Responses、错误及取消，没有使用实际商业模型。未在全新 Windows 上安装测试，未做 GPU 画面或实物验证。安装包是本地试用构建，发布前需复核运行库及其依赖的全部分发义务。`DEPENDENCIES.json` 列出打包时识别的直接组件、Python 包及许可位置。
 
-在源码目录中用 PowerShell 7 运行 `./build.ps1 -SideBySide`，需要时用 `-GeometryEnv` 指定可信的几何环境。运行 `./dist-0.6.2/runtime/python.exe -B -X utf8 check-ai.py` 做本地模拟测试，`check-trial.py` 验证导入件试装。`check-skills.py` 与 `check-pcb-change.py` 用开发环境的 Python 运行。显式执行 `./dist-0.6.2/runtime/python.exe -B -X utf8 check-client.py <可信客户端路径>` 会在空闲时打开临时工程。`./check-ui.ps1 -SideBySide` 禁用 GPU，执行原版与 AI 工作台流程。`./build.ps1 -SideBySide -Installer` 进行清单核对并构建安装包。
+在源码目录中用 PowerShell 7 运行 `./build.ps1 -SideBySide`，需要时用 `-GeometryEnv` 指定可信的几何环境。运行 `./dist-0.6.3/runtime/python.exe -B -X utf8 check-ai.py` 做本地模拟测试，`check-trial.py` 验证导入件及混合试装。`check-skills.py` 与 `check-pcb-change.py` 用开发环境的 Python 运行。显式执行 `./dist-0.6.3/runtime/python.exe -B -X utf8 check-client.py <可信客户端路径>` 会在空闲时打开临时工程。`./check-ui.ps1 -SideBySide` 禁用 GPU，执行原版与 AI 工作台流程。`./build.ps1 -SideBySide -Installer` 进行清单核对并构建安装包。

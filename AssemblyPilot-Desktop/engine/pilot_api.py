@@ -117,6 +117,7 @@ class Service:
             if responses:
                 raise ValueError("工具模式请使用 Chat Completions 地址")
             schema = dict(type="object", properties=dict(summary=dict(type="string"),patch=dict(type="object"),
+                          parts=dict(type="array",items=dict(type="string")),openings=dict(type="object"),
                           changes=dict(type="array",items=dict(type="object"))), required=["summary"])
             payload.update(tools=[dict(type="function",function=dict(name="propose",parameters=schema))],
                            tool_choice=dict(type="function", function=dict(name="propose")))

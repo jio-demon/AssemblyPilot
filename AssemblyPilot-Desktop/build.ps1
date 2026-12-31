@@ -36,7 +36,7 @@ if (Test-Path skills) {
 }
 if (Test-Path AI工作台.md) { Copy-Item AI工作台.md $target }
 Copy-Item '0.5-验收记录.md','复杂板实测.md' $target
-Copy-Item '批量试装.md' $target
+Copy-Item '批量试装.md','混合装配.md' $target
 Copy-Item PCB变更说明.md $target
 Copy-Item vendor/webview/lib/net462/Microsoft.Web.WebView2.Core.dll,vendor/webview/lib/net462/Microsoft.Web.WebView2.WinForms.dll,vendor/webview/runtimes/win-x64/native/WebView2Loader.dll $target
 Copy-Item vendor/webview/LICENSE.txt "$target/WebView2-LICENSE.txt"
@@ -46,7 +46,9 @@ if ($LASTEXITCODE) {throw 'Icon'}
 & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32icon:pilot.ico "/out:$target/AssemblyPilot.exe" "/r:$target/Microsoft.Web.WebView2.Core.dll" "/r:$target/Microsoft.Web.WebView2.WinForms.dll" /r:System.Web.Extensions.dll Host.cs
 if ($LASTEXITCODE) {throw 'Host'}
 Copy-Item ui/index.html "$target/ui"
-Copy-Item -LiteralPath 'samples/AssemblyPilot-0.3-使用讲解.mp4' -Destination "$target/ui/tutorial.mp4"
+$tutorial = "samples/AssemblyPilot-$version-中文演示.mp4"
+if (!(Test-Path -LiteralPath $tutorial)) { throw "Missing matching tutorial: $tutorial" }
+Copy-Item -LiteralPath $tutorial -Destination "$target/ui/tutorial.mp4"
 & node_modules/.bin/tsc --noEmit --target ES2022 --jsx react --moduleResolution bundler --module ESNext --skipLibCheck ui/main.tsx
 if ($LASTEXITCODE) {throw 'TypeScript'}
 & node_modules/.bin/esbuild ui/main.tsx --bundle --minify --legal-comments=external --target=chrome120 "--outfile=$target/ui/app.js"

@@ -14,6 +14,8 @@ const colors:Record<string,number> = {
 }
 
 function surface(role:string, label:string) {
+  if(role==='lid'&&label.startsWith('key_'))return 0xf28b32
+  if(role==='fasteners'&&label.startsWith('Screw'))return 0x394961
   if (role==='pcba'||role==='board') {
     if (label.startsWith('PCB_')) return 0x197967
     if (label === 'ENC1') return 0xc5ced6
@@ -230,7 +232,8 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
     for (const part of rig.children as THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]) {
       const role=part.userData.role
       part.quaternion.identity()
-      part.position.set(0,0,exploded ? lifts[data.pilot?.poses?.[part.name]?.role??role] || 0 : props.designMode && role==='pcba' && !parts.pcba ? data.design.config.support : 0)
+      const lift=data.pilot?.through&&role==='fasteners'?39:part.name.startsWith('key_')?20:lifts[data.pilot?.poses?.[part.name]?.role??role]
+      part.position.set(0,0,exploded ? lift || 0 : props.designMode && role==='pcba' && !parts.pcba ? data.design.config.support : 0)
       part.visible=!hidden.includes(role) && !(role==='tool' && data.options.diameter)
       const highlight=selected===role || selected===role+':'+part.name
       part.material.color.setHex(highlight?0x3388ff:surface(role,part.name))
@@ -264,7 +267,7 @@ function createScene(host:HTMLDivElement, marker:HTMLButtonElement, select:(role
         } else if(state.conflict.includes(part.name)) part.material.color.setHex(0xeb4431)
         else if(!highlight&&state.review[part.name]?.review) part.material.color.setHex(0xb68742)
         if(view==='隐藏'||(isolate&&view!=='单显'))part.visible=false
-        if(view==='透明'||(((role==='lid'&&part.name==='Cover')||state.poses?.[part.name]?.role==='lid')&&!highlight)){
+        if(view==='透明'||(!state.opaque&&((role==='lid'&&part.name==='Cover')||state.poses?.[part.name]?.role==='lid')&&!highlight)){
           part.material.transparent=true
           part.material.opacity=.42
           part.material.depthWrite=false

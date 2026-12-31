@@ -9,7 +9,7 @@ def source_files(project):
     return {p.relative_to(project.parent).as_posix():digest(p)
             for p in sorted(project.parent.rglob('*')) if p.suffix in ('.epcb2','.esch2','.ecfg','.eprj3')}
 
-def read_design(project):
+def read_design(project, profile_reader=None):
     index=json.loads(project.read_text(encoding='utf-8-sig'))['profile']['pcbs']
     if len(index)!=1:raise ValueError('本版需单 PCB 工程，请先明确目标板')
     uid,meta=next(iter(index.items()))
@@ -51,7 +51,10 @@ def read_design(project):
             raise ValueError('仅支持未旋转、圆角小于短边一半的矩形板框')
         right,bottom=left+width,top-height
         path=[left,top,right,top,right,bottom,left,bottom,left,top]
-    if any(type(value) not in (int,float) and value!='L' for value in path):raise ValueError('仅支持直线或圆角矩形板框')
+    if profile_reader:
+        return dict(uuid=uid,name=meta['title'],components=components,holes=holes,layers_mm=layer_mm,
+                    thickness=sum(layer_mm.values()), **profile_reader(path,radius*.0254))
+    if any(type(value) not in (int,float) and value!='L' for value in path):raise ValueError('曲线板请从首页进入「异形装配」')
     coords=[v*.0254 for v in path if v!='L']
     if len(coords)!=10:raise ValueError('需要四边闭合的矩形板框')
     points=list(zip(coords[::2],coords[1::2]))

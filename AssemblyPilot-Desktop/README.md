@@ -1,12 +1,18 @@
-# AssemblyPilot AI 0.6.2 · Windows 装配与制造工作台
+# AssemblyPilot Desktop · 混合装配 0.6.3 与异形装配 0.7 预览
+
+0.7 预览新增独立的 **异形装配** 工作台：读取单闭环直线／圆弧板框，沿轮廓生成基础壳，或导入同基准定制分件；支持实体复验、换件、便携 `.apilot` 工程与静态评审包。参见 [异形装配手册](Contour.md)、[鲸拨 R2 示例](../examples/WhaleStrum-R2/README.md) 和 [0.7 更新说明](../docs/releases/v0.7.0-preview.md)。0.7 为源码预览，以下 0.6.3 安装与混合装配流程继续保留。
 
 ## 第一次使用
 
-运行 `AssemblyPilot-0.6.2-Setup-x64.exe` 安装到当前用户目录。也可直接打开 `AssemblyPilot-Desktop\dist-0.6.2\AssemblyPilot.exe`，请保留整个程序目录。程序使用 Windows x64、.NET Framework 4.8、Microsoft Edge WebView2 Runtime，几何计算及表格依赖随包提供。操作步骤见 [批量试装](批量试装.md) 和 [AI 工作台](AI工作台.md)，改编来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+运行 `AssemblyPilot-0.6.3-Setup-x64.exe` 安装到当前用户目录。也可直接打开 `AssemblyPilot-Desktop\dist-0.6.3\AssemblyPilot.exe`，请保留整个程序目录。程序使用 Windows x64、.NET Framework 4.8、Microsoft Edge WebView2 Runtime，几何计算及表格依赖随包提供。操作步骤见 [混合装配](混合装配.md)、[批量试装](批量试装.md) 和 [AI 工作台](AI工作台.md)，改编来源见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
 打开工程后，已有机械零件时点 **导入零件**，批量选择 STEP 或 STP 文件。需要设计新外壳时，点 **智能外壳与自动避让 · 本地**，再到 **验证** 中检查干涉、最坏间隙和未确认的结构。可在 **参数** 中填写实测公差。预览阶段复用主板和网格，导出时再生成并回读分件与整机 STEP。0.6 系列共用服务配置，各版本单独安装，计算引擎变更后历史分开保存。
 
-## 用四个隔柱检查第一次试装
+## 从四个隔柱到闭盖
+
+打开 0.6.3 示例工程，导入 `Parts` 内四个隔柱，单轮试装后在 **干涉与公差** 检查缺件。选择 **贯穿锁盖 · M2 套件** 做本地闭盖评审，或请求 AI 给出补件清单后逐次确认。不要将装入路径通过等同于结构完整。详情见 [混合装配](混合装配.md)。
+
+## 旧版局部试装练习（不含顶盖）
 
 从 [0.6.2 发布页](https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.6.2) 下载 `AssemblyPilot-0.6.2-KeyMini.zip` 并解压。仓库的 `KeyMini/` 只含板卡资料，六个机械件放在样例包的 `Parts/`。
 
@@ -29,7 +35,7 @@
 3. 动画读取本次推荐顺序、动作偏移和后续工序。R0.2 的 C2 先滑入带屏支架，14 个动作约 23 秒。R0.3 的 C2 先装空支架，固定主板后再插屏，17 个动作约 30 秒。螺钉、批杆及套筒只展示名义平移，不模拟扭矩或螺纹。时长用于讲解，不代表实际工时。
 4. 装配受阻、路径不完整或资料过期时不能播放。方案 C 可从演示视图切换至 C2 复验。工程输入变化触发复验后需重新开始。三维不可用时使用简化工序示意图。
 
-首页“使用讲解”可离线观看，另有 `samples/AssemblyPilot-0.3-使用讲解.mp4` 和外置 SRT 字幕。视频使用 R0.3 终端界面和中文合成旁白，约第 41 秒进入完整装配动画。安装包包含此视频，不含 EDA 或 STEP 工程源文件。
+首页“使用讲解”内置 0.6.3 的 [KeyMini 混合装配演示](samples/AssemblyPilot-0.6.3-中文演示.mp4)（中文字幕，无旁白），可跳到导入、补件、闭盖或导出。另有 [外置 SRT 字幕](samples/AssemblyPilot-0.6.3-中文演示.srt) 和 [原工作台教程](samples/AssemblyPilot-0.3-使用讲解.mp4)。安装包不含 EDA 或 STEP 工程源文件。
 
 ## 建议演示路径
 
@@ -77,11 +83,11 @@
 
 ```powershell
 ./build.ps1 -Runtime -SideBySide
-./dist-0.6.2/runtime/python.exe -B -X utf8 validate.py
-./dist-0.6.2/runtime/python.exe -B -X utf8 check-flow.py
-./dist-0.6.2/runtime/python.exe -B -X utf8 check-delivery.py
-./dist-0.6.2/runtime/python.exe -B -X utf8 check-ai.py
-./dist-0.6.2/runtime/python.exe -B -X utf8 check-trial.py
+./dist-0.6.3/runtime/python.exe -B -X utf8 validate.py
+./dist-0.6.3/runtime/python.exe -B -X utf8 check-flow.py
+./dist-0.6.3/runtime/python.exe -B -X utf8 check-delivery.py
+./dist-0.6.3/runtime/python.exe -B -X utf8 check-ai.py
+./dist-0.6.3/runtime/python.exe -B -X utf8 check-trial.py
 ./check-ui.ps1 -SideBySide
 ./.venv/Scripts/python.exe -B -X utf8 check-skills.py
 ./.venv/Scripts/python.exe -B -X utf8 check-pcb-change.py

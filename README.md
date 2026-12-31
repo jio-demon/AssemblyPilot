@@ -3,7 +3,9 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.6.2">下载 Windows 版 0.6.2</a></strong>　·　
+  <strong><a href="examples/WhaleStrum-R2/README.md">鲸拨 R2 实战</a></strong>　·　
+  <a href="AssemblyPilot-Desktop/Contour.md">异形装配手册</a>　·　
+  <a href="https://github.com/jio-demon/AssemblyPilot/releases/tag/v0.6.2">下载 Windows 版 0.6.2</a>　·　
   <a href="docs/releases/v0.6.2.md">更新说明</a>　·　
   <a href="AssemblyPilot-Desktop/批量试装.md">批量试装手册</a>　·　
   <a href="AssemblyPilot-Desktop/AI工作台.md">AI 工作台手册</a>　·　
@@ -14,9 +16,19 @@
 
 **隔柱能对上四个安装孔吗？键帽会不会碰到外壳？** AssemblyPilot 在 Windows 上读取嘉立创 EDA 专业版工程，把主板和机械件放进同一套坐标系，检查最终位置与装入路径。你可以在本地完成试装、回放和 STEP 导出，也可以接入 AI 辅助识别和优化。
 
-![0.6.2 的 KeyMini 试装分解视图。底壳、隔柱、主板和键帽分层显示，右侧列出装入顺序及尚无公差结论的提示。](docs/images/keymini-062.png)
+> **0.7 预览 · 异形装配与鲸拨 R2**：[中文实战视频 · 5 分 09 秒](examples/WhaleStrum-R2/AssemblyPilot-WhaleStrum.mp4) · [可编辑便携工程](examples/WhaleStrum-R2/WhaleStrum-R2.apilot) · [操作与构建](AssemblyPilot-Desktop/Contour.md) · [验收记录](examples/WhaleStrum-R2/README.md)。从真实 EDA 板框读取直线和圆弧，沿轮廓生成上下基础壳；也可切换到定制分件，定位干涉、替换零件、复验，并另存可编辑工程。这是 Windows 源码预览，尚未提供 0.7 签名安装包。
+
+> **0.6.3 源码 · 混合装配**：[闭盖示例与操作步骤](AssemblyPilot-Desktop/混合装配.md) · [实录演示 · 中文字幕](AssemblyPilot-Desktop/samples/AssemblyPilot-0.6.3-中文演示.mp4) · [更新说明](docs/releases/v0.6.3.md)。试装后可保留导入件，按参数补空位，或确认 AI 建议后生成零件。位置清单、路径干涉、公差和人工复核分别报告。
+
+![AssemblyPilot 0.7 预览版中的鲸拨 R2：奶油色和弦键、珊瑚橙尾键与墨蓝底壳，右侧是定制分件列表和实体复验区。](docs/images/whalestrum-07.png)
+
+*鲸拨 R2 · 0.7 预览版的真实工作台截图。示例由异形 EDA 板框、23 组简化器件包络和「潮汐」定制壳组成，属于静态设计评审，不是可投产整机。*
 
 ## 快速上手
+
+**体验最新的异形装配流程：** [观看鲸拨实战](examples/WhaleStrum-R2/AssemblyPilot-WhaleStrum.mp4) · [取得便携示例](examples/WhaleStrum-R2/WhaleStrum-R2.apilot) · [阅读 0.7 预览手册](AssemblyPilot-Desktop/Contour.md)。0.7 当前需从源码构建 Windows 预览版，运行时与依赖不随仓库分发。
+
+**安装 0.6.2 稳定发布附件：**
 
 [下载安装包](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.6.2/AssemblyPilot-0.6.2-Setup-x64.exe) · [下载 KeyMini 工程与六件试装样例](https://github.com/jio-demon/AssemblyPilot/releases/download/v0.6.2/AssemblyPilot-0.6.2-KeyMini.zip) · [核对 SHA-256](SHA256SUMS.txt)
 

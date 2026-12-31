@@ -11,9 +11,9 @@ partial class Pilot
         await Expect("document.querySelectorAll('.project').length>=2");
         await Preview("home");
         await view.ExecuteScriptAsync("document.querySelector('.tutorialButton').click()");
-        await Expect("document.querySelector('dialog video')?.duration>112 && document.querySelector('video').videoWidth===1280");
-        await view.ExecuteScriptAsync("document.querySelector('video').pause();document.querySelector('video').currentTime=43");
-        await Expect("document.querySelector('video').readyState>=2 && !document.querySelector('video').seeking");
+        await Expect("document.querySelector('dialog video')?.duration>288 && document.querySelector('video').videoWidth===1792");
+        await view.ExecuteScriptAsync("document.querySelector('video').pause();document.querySelector('[data-seek=\"183\"]').click()");
+        await Expect("document.querySelector('video').readyState>=2 && !document.querySelector('video').seeking && Math.abs(document.querySelector('video').currentTime-183)<.1");
         await Preview("tutorial");
         await view.ExecuteScriptAsync("document.querySelector('dialog .bare').click()");
         await view.ExecuteScriptAsync("document.querySelector('.project').click()");

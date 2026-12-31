@@ -102,3 +102,7 @@ dialog .ap-skills{height:min(62vh,560px)}
   .aiDesk .aiStatus{max-height:72px;flex-shrink:0}
   .aiDesk .trialPanel .row{gap:4px}.trialPanel button{padding-inline:6px}
 }
+.integrity fieldset{border:0;margin:0;padding:0;min-width:0}
+.integrity button,.integrity textarea{margin-top:6px}
+.integrity textarea{width:100%;resize:vertical}
+.integrity p{overflow-wrap:anywhere}

@@ -15,7 +15,7 @@ def nearby(labels, bounds):
         active.append(label)
 
 
-def verify(groups, tools, order, driver, check=lambda: None, board_cache=None, evidence=None, fit=None, trial=None,pose_keys=None):
+def verify(groups, tools, order, driver, check=lambda: None, board_cache=None, evidence=None, fit=None, trial=None,pose_keys=None,travel=None):
     from sweep import piece, path
     from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
     from build123d import Box, Compound, Pos
@@ -148,9 +148,18 @@ def verify(groups, tools, order, driver, check=lambda: None, board_cache=None, e
             steps.append(title)
             motions.append(dict(id=step["id"],title=title,duration=1200,offset=list(vector)))
             installed.extend(labels)
+            tool = "Driver"+step["id"][5:]
+            if step["id"].startswith("Screw") and tool in tools:
+                for fixed in installed:
+                    test(tool,fixed,"批杆通道")
+                    test(tool,fixed,"批杆进退",lift)
         if len(installed)!=len(roles) or set(installed)!=set(roles):
             raise ValueError("试装顺序未完整覆盖所有零件")
-    for label in groups.get("lid", {}):
+    for label,distance in (travel or {}).items():
+        for fixed in roles:
+            if fixed not in (label,label[4:]):
+                test(label,fixed,"按键试压", -distance)
+    for label in (groups.get("lid", {}) if trial is None else []):
         if label != "Cover":
             start = len(issues)
             test(label, "Cover", "合盖后外装", lift)

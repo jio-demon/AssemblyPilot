@@ -216,6 +216,17 @@ class Session:
 
     def handle(self, request):
         action = request["action"]
+        if action.startswith("curve"):
+            try:
+                if budget:
+                    budget.check(emit, True)
+                from contour_project import transact
+                self.curve = transact(getattr(self, "curve", None), request, self.cancel_check, emit)
+            except Exception as error:
+                emit("curveError", text=str(error)[:300] or "计算失败")
+            finally:
+                emit("curveDone")
+            return
         if action.startswith("ai"):
             try:
                 if action=="aiConfig":
@@ -257,6 +268,7 @@ class Session:
                 emit("aiDone")
             return
         if action == "home":
+            self.curve = None
             self.project = self.inputs = self.waiting = self.workspace = None
             self.projects()
             return
@@ -374,7 +386,7 @@ def main():
                 break
             request, app.cancel = item
             last_error = ""
-            if budget and request["action"] in ("open","case","aiStart","aiTrial","aiImportParts","aiParts","aiIdentify","aiBoardOnly","aiRun","aiExport","aiManual","aiFit","aiReplace"):
+            if budget and request["action"] in ("open","case","aiStart","aiTrial","aiImportParts","aiParts","aiIdentify","aiBoardOnly","aiRun","aiExport","aiManual","aiFit","aiReplace","aiComplete","aiSuggestParts"):
                 try:
                     budget.check(emit,True)
                 except ValueError as error:

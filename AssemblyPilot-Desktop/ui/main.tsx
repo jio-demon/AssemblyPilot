@@ -9,8 +9,11 @@ import {Design, Manufacturing} from './Engineering'
 import './style.css'
 import Pilot,{ServiceForm} from './Pilot'
 import SkillCenter from './SkillCenter'
+import Contour from './Contour'
 
 const bridge=(window as any).chrome?.webview
+declare const WHALE_TOUR:boolean
+const whaleTour=typeof WHALE_TOUR!=='undefined'&&WHALE_TOUR
 const send=(action:string, args:Record<string,unknown>={})=>bridge?.postMessage({action,...args})
 const labels:Record<string,string>={base:'底座',pcba:'主板组件',bolts:'紧固螺钉',sleeves:'隔套',carrier:'屏幕支架',tft:'显示屏',cover:'上盖',controls:'按键与旋钮',tool:'工具包络'}
 const states:Record<string,string>={review:'需要复核',missing:'待补资料',reorder:'调整顺序后可装配',feasible:'指定顺序可行',infeasible_within_declared_scope:'装配受阻'}
@@ -57,21 +60,30 @@ function Blueprint(){
 }
 
 function Home({projects}:{projects:any[]}){
-  const [tutorial,setTutorial]=useState(false)
+  const [curve,setCurve]=useState(false)
+  const [tutorial,setTutorial]=useState('')
+  const tutorialVideo=useRef<HTMLVideoElement>(null)
+  if(curve)return <Contour close={()=>{setCurve(false);send('home')}}/>
   return <main className="home"><div className="homeContent">
     <section className="hero">
       <Blueprint/>
       <div><small>ASSEMBLYPILOT　 /　 工作台</small>
       <h1>整机装配与制造</h1>
       <p>从板卡尺寸、结构试配到制造资料，逐项验证设计。</p>
-      <div className="row"><button className="primary" onClick={()=>send("pick")}><FolderOpen/>打开 EDA 工程</button>
+      <div className="row"><button id="contour" className="primary" onClick={()=>setCurve(true)}><Layers3/>异形装配</button>
+      <button onClick={()=>send("pick")}><FolderOpen/>常规 EDA 工程</button>
       <button onClick={()=>send("folder")}><Folder/>选择文件夹</button></div></div>
     </section>
     <div className="sectionTitle row"><h2>本地工程</h2><span className="count">{projects.length}</span><span className="spacer"/><small>项目数据保存在本机</small>
-      <button className="mini tutorialButton" onClick={()=>setTutorial(true)}><CirclePlay/>使用讲解</button></div>
-    {tutorial&&<Dialog title="使用讲解 · 终端装配与制造评审" close={()=>setTutorial(false)}>
-      <video src="tutorial.mp4" controls autoPlay playsInline aria-label="AssemblyPilot 中文讲解"/>
-      <small>中文旁白和字幕　·　00:41 安装流程　·　01:16 结构辅助　·　01:30 制造资料</small>
+      {whaleTour&&<button id="whaleTour" className="mini tutorialButton" onClick={()=>setTutorial('whale')}><CirclePlay/>鲸拨实战</button>}
+      <button className="mini tutorialButton" onClick={()=>setTutorial('tutorial')}><CirclePlay/>{whaleTour?'常规讲解':'使用讲解'}</button></div>
+    {tutorial&&<Dialog title={tutorial==='whale'?'鲸拨 R2 · 从异形板到外壳复验':'使用讲解 · 装配与设计评审'} close={()=>setTutorial('')}>
+      <video ref={tutorialVideo} src={tutorial+'.mp4'} controls autoPlay playsInline aria-label="AssemblyPilot 装配演示"/>
+      <div className="row" style={{flexWrap:'wrap'}}><small>{tutorial==='whale'?'鲸拨 R2 · 中文旁白与字幕':'KeyMini · 中文字幕 · 无旁白'}</small>
+        {(tutorial==='whale'?[['00:27 板框',26.67],['01:22 基础壳',82.17],['02:29 定制壳',149.25],['03:01 换件',181.17],['03:55 便携工程',235.09]] as const:
+          [['01:19 导入零件',79],['02:25 混合补件',145],['03:03 闭盖验证',183],['04:18 确认导出',258]] as const).map(([title,time])=>
+          <button key={time} className="mini" data-seek={time} onClick={()=>{if(tutorialVideo.current)tutorialVideo.current.currentTime=time}}>{title}</button>)}
+      </div>
     </Dialog>}
     <section className="recent">
       {projects.map(item=><button className="project row" key={item.path} onClick={()=>item.exists?send('open',{path:item.path}):send('pick')}>
@@ -80,7 +92,7 @@ function Home({projects}:{projects:any[]}){
         <span className="spacer"/><span className="pill">{!item.exists?'重新关联':item.case?'方案 '+item.case:'选择方案'}</span><ChevronRight/></button>)}
       {!projects.length && <div className="empty"><FileBox/><strong>打开第一个工程</strong>选择 .eprj3 文件，并保留相邻的 pcb 和 sch 文件夹。</div>}
     </section>
-    <p className="muted row"><Info/>支持单板矩形及圆角矩形 PCB · 关联 STEP 结构件和 CSV / XLSX 物料表</p>
+    <p className="muted row"><Info/>异形装配支持单闭环直线与圆弧、便携 .apilot 工程。常规入口支持矩形及圆角矩形。</p>
   </div></main>
 }
 
@@ -233,7 +245,7 @@ function App(){
   const sendAI=(action:string,args:any={})=>{
     if(!action.startsWith('ai')){send(action,args);return}
     setProgress('正在处理…');setMessage('');setSaved('')
-    setCanStop(['aiTest','aiRun','aiManual','aiReplace','aiFit','aiExport','aiImportParts','aiTrial','aiIdentify','aiParts','aiBoardOnly'].includes(action))
+    setCanStop(['aiTest','aiRun','aiManual','aiReplace','aiFit','aiExport','aiImportParts','aiTrial','aiIdentify','aiParts','aiBoardOnly','aiComplete','aiSuggestParts'].includes(action))
     if(args.files){
       try{
         bridge.postMessageWithAdditionalObjects({action,drop:true,op:'append',token:ai?.token},args.files)
@@ -322,7 +334,7 @@ function App(){
       {state && !pilot && <><span className="holdTag">{data.whole&&!stale?<><CircleCheck/>整机已放行</>:<><TriangleAlert/>整机未放行</>}</span>
       <button className="nav" onClick={()=>setPresent(!present)} title={present?'退出演示':'演示视图'}>{present?<Minimize2/>:<Expand/>}<span>{present?'退出':'演示'}</span></button>
       <button className="primary" disabled={!!busy||stale} onClick={()=>setModal('导出')}><Download/>导出评审包</button></>}
-      {!state && <small className="version">桌面试用版　0.6.2</small>}
+      {!state && <small className="version">桌面预览版　0.7</small>}
     </header>
     {!state?<Home projects={projects}/>:pilot&&ai?<Pilot key={data.snapshot} {...{state,ai,parts,config,skills,message,baseline,resources}} models={aiModels} onDirty={setTrialDirty}
       send={sendAI} busy={progress||busy||(stale?'资料已变更，请重新打开工程':'')} settings={()=>aiModal('AI 服务')} stop={canStop?()=>send('aiCancel'):null}/>:<main className={'work '+(present?'present ':'')+(!tree?'compact':'')}>

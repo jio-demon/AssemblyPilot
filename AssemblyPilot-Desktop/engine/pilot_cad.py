@@ -6,7 +6,7 @@ from pilot_fit import TOLERANCES, corner_supports, separation, shell_fit, vent_l
 
 DEFAULT = dict(wall=2, side=2, top=3, stand=6, radius=3, screw=2.5, driver=6.4, vents=0,
                mount=False, nuts=False, washers=True, cornerPads=False, shaftGap=.3, openings={}, sizes={}, sources={}, confirmed=[],
-               brackets=[], order=["supports", "board", "fasteners", "brackets", "lid", "knobs"], **TOLERANCES)
+               through=False, brackets=[], order=["supports", "board", "fasteners", "brackets", "lid", "knobs"], **TOLERANCES)
 LIMITS = dict(wall=(.6, 15), side=(.2, 100), top=(-30, 100), stand=(1, 100), radius=(0, 100),
               screw=(1, 10), driver=(1, 40), vents=(0, 32), shaftGap=(.05,1), **{key:(0,5) for key in TOLERANCES})
 TITLES = dict(supports="放置隔柱", board="安放主板", fasteners="安装紧固件",
@@ -25,7 +25,7 @@ def merge(data, initial, patch, locks=(), manual=False):
             number(value, *LIMITS[key])
             if key == "vents" and type(value) is not int:
                 raise ValueError("散热孔数量必须是整数")
-        elif key in ("mount", "nuts", "washers", "cornerPads"):
+        elif key in ("mount", "nuts", "washers", "cornerPads", "through"):
             if type(value) is not bool:
                 raise ValueError("安装选项应为布尔值")
         elif key == "order":
@@ -139,19 +139,28 @@ def housing(data, params, groups, notes, tools, bounds, fit):
         horizontal, vertical = hole["xy"]
         if hole["diameter"] < screw+.1:
             notes.append(f"H{index} · 孔径 {hole['diameter']:.2f} mm 与 M{screw} 配合待复核")
-        inner = screw+.15
+        inner = screw+(.9 if params["through"] else .15)
         bottom -= cylinder(horizontal, vertical, -wall-1, 1, inner)
         groups["supports"][f"Spacer{index}"] = ring(horizontal, vertical, 0, height, screw+3, inner)
         base = surface
+        if params["through"]:
+            if not params["nuts"] or ceiling <= surface+.5:
+                raise ValueError("贯穿锁盖需要底部螺母与上部压柱空间")
+            lid = opening_cut(lid,cylinder(horizontal,vertical,ceiling-1,ceiling+wall+1,inner),f"H{index}")
+            groups["brackets"][f"Clamp{index}"] = ring(horizontal,vertical,surface,ceiling,screw+3,inner)
+            base = ceiling+wall
         if params["washers"]:
-            groups["fasteners"][f"Washer{index}"] = ring(horizontal, vertical, surface, surface+.5, screw+2.4, inner)
+            groups["fasteners"][f"Washer{index}"] = ring(horizontal, vertical, base, base+.5, screw+2.4, inner)
             base += .5
         tip = -wall
         if params["nuts"]:
             tip -= screw
             nut = Pos(horizontal, vertical, tip)*extrude(RegularPolygon(screw, 6), amount=screw)
-            groups.setdefault("nuts", {})[f"Nut{index}"] = nut-cylinder(horizontal, vertical, tip-1, 0, inner)
+            groups.setdefault("nuts", {})[f"Nut{index}"] = nut-cylinder(horizontal, vertical, tip-1, 0, screw+.05)
         bolt = cylinder(horizontal, vertical, tip, base, screw)+cylinder(horizontal, vertical, base, base+screw*.65, screw*1.8)
+        if params["through"]:
+            for length,breadth in ((1.18,.24),(.24,1.18)):
+                bolt -= Pos(horizontal,vertical,base+screw*.65)*Box(length*screw,breadth*screw,screw*.4)
         groups["fasteners"][f"Screw{index}"] = bolt
         tools[f"Driver{index}"] = ("fasteners", cylinder(horizontal, vertical, base+screw*.65, ceiling+wall+60, params["driver"]))
     if board["holes"] and not params["nuts"]:
@@ -194,7 +203,7 @@ def housing(data, params, groups, notes, tools, bounds, fit):
                 raise ValueError(f"{ref} · 开孔越过内腔边缘")
             cut = Pos(horizontal, vertical, level)*(Box(length, breadth, wall+2) if kind == "rect" else Cylinder(length/2, wall+2))
             if face == "top":
-                extra = {"key":1.2,"knob":5}.get(kind,0)
+                extra = {"key":1.8,"knob":5}.get(kind,0)
                 region = [horizontal, vertical, length+extra, breadth if kind=="rect" else length+extra]
                 for other, area in keepouts.items():
                     if separation(area, region) < web:
@@ -222,7 +231,11 @@ def housing(data, params, groups, notes, tools, bounds, fit):
                     continue
                 shaft = cylinder(horizontal, vertical, low, ceiling+wall+1, shaft_diameter)
                 if kind == "key":
-                    shaft += cylinder(horizontal, vertical, ceiling-.65, ceiling-.15, length+1.2)
+                    if shaft_diameter>=5 and ceiling-low>2:
+                        shaft = ring(horizontal,vertical,ceiling-1,ceiling+wall+.5,shaft_diameter,shaft_diameter-1.6)
+                        shaft += cylinder(horizontal,vertical,ceiling+wall+.5,ceiling+wall+1.6,shaft_diameter)
+                        shaft += cylinder(horizontal,vertical,low,ceiling+wall+.6,min(3,shaft_diameter-2))
+                    shaft += ring(horizontal, vertical, ceiling-.65, ceiling-.15, length+1.8, shaft_diameter-.4)
                     if "travel" not in spec:
                         notes.append(f"{ref} · 按压行程待确认")
                     if spec.get("travel", .1) > ceiling-.65-low:
@@ -277,7 +290,7 @@ def housing(data, params, groups, notes, tools, bounds, fit):
         notes.append(f"顶面空间不足，散热孔实际布置 {len(fit['vents'])}/{params['vents']}，请调整窗口或孔数")
     groups["base"]["Base"] = bottom
     groups["lid"]["Cover"] = lid
-    notes.append("上盖锁合方式和实物公差待确认")
+    notes.append("贯穿螺钉、压柱与螺母按名义尺寸示意，牙长、夹紧力及防松待实测" if params["through"] else "上盖锁合方式和实物公差待确认")
 
 
 def geometry(data, params, full, replacements, check=lambda: None, board_cache=None, fit=None):

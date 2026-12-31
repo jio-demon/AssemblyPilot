@@ -98,6 +98,17 @@ class PilotTests(unittest.TestCase):
         self.assertNotIn("ISO-10303",content)
         self.assertNotIn("AssemblyPilot-R03",content)
         self.assertTrue(json.loads(content)["parts"]["M01"]["axes"])
+        self.app.service.config["mode"] = "tool"
+        self.server.replies.append((200,dict(summary="加盖",parts=["Cover"])))
+        self.command("aiSuggestParts",id=record["id"])
+        schema = self.server.requests[-1]["tools"][0]["function"]["parameters"]["properties"]
+        self.assertEqual(schema["parts"]["items"]["type"],"string")
+        self.assertEqual(schema["openings"]["type"],"object")
+        self.assertEqual(space.candidate,record["id"])
+        self.assertNotIn("key_SW1",json.loads(self.server.requests[-1]["messages"][1]["content"])["missing"])
+        self.command("aiComplete",mode="ai",id=record["id"],confirmed=True)
+        self.assertIn("Cover",space.load(space.candidate)["report"]["byLabel"])
+        self.assertEqual(len(self.server.requests),2)
 
     def test_lan_http(self):
         for host in ("localhost","127.0.0.1","[::1]","10.0.0.1","10.255.255.254",

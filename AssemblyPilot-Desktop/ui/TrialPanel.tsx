@@ -16,9 +16,9 @@ export default function TrialPanel({ai,send,config,busy,settings,text,setText,ed
     if(!Object.keys(next).length)delete result[id]
     setEdits(result)
   }
-  const run=(remote:boolean)=>{
+  const run=(remote:boolean,importOnly=false)=>{
     const manual=Object.fromEntries(Object.entries<any>(edits).map(([id,spec])=>[id,spec.offset?{...spec,offset:spec.offset.map(Number)}:spec]))
-    send('aiTrial',{remote,manual,text:remote?text:'',single:!remote&&stage===4})
+    send('aiTrial',{remote,manual,text:remote?text:'',single:!remote&&stage===4,importOnly})
   }
   return <section className="trialPanel">
     <div className="row"><b>{['','零件管理','识别零件','设置配合','试组装','','优化装配'][stage]}</b><span className="spacer"/><button className="mini" disabled={!!busy} onClick={settings}>AI 服务</button></div>
@@ -43,12 +43,14 @@ export default function TrialPanel({ai,send,config,busy,settings,text,setText,ed
       <div className="row"><button className="primary" disabled={!!busy||!config?.configured} onClick={()=>run(true)}>{stage===6?'AI 优化并验证':'AI 识别并试装'}</button>
         <button disabled={!!busy} onClick={()=>run(false)}>{dirty?'应用并验证':stage===6?'本地优化':stage===4?'单轮试装':stage===3?'自动配合并验证':'本地试装'}</button></div></>}
       {stage===2&&dirty&&<button disabled={!!busy} onClick={()=>run(false)}>应用并验证</button>}
+      {trial?.hybrid&&<><p>默认先优化导入件，再合并复验。更换壳体或螺钉前可先退出混合模式。</p>
+        <button disabled={!!busy} onClick={()=>run(false,true)}>仅试装导入件 · 新候选</button></>}
       <p>{config?.configured?'AI 发送文件名、特征、板框、孔位、接口与控件摘要及反馈，最多两次请求。':'配置 AI 服务后可用 AI 识别。本地试装无需密钥。'}最多试装三轮，需核对最终位姿。</p>
       {same&&<div className="aiAnswer">
         <b>采用第 {trial.chosen} 轮 · {record.model}</b><p>{record.summary}</p>
         {trial.attempts.map((item:any,index:number)=><details key={index}><summary>{item.note||`第 ${item.number} 轮 · ${item.blocked} 受阻 · ${item.unchecked} 待复核`}</summary>
           <p>{item.summary}</p>{item.order?.map((name:string)=><small key={name}>{name}</small>)}</details>)}
-        <button disabled={!!busy} onClick={verify}>查看干涉与装入路径</button>
+        <button disabled={!!busy} onClick={verify}>查看完整性、混合补件与干涉</button>
       </div>}
       <div className="row"><b>配合设置 · {batch.length} 件</b><span className="spacer"/><button disabled={!!busy} className="mini" onClick={()=>setEdits({})}>清除指定</button></div>
       <small>展开后可指定角色、目标或转角，再点试装生效。</small>

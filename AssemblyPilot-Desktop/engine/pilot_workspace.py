@@ -13,6 +13,7 @@ from pilot_fit import TOLERANCES, suggest
 from pilot_verify import verify, write_models
 from pilot_parts import ROLES, manage, recognize
 from pilot_trial import solve, rebuild, checkpoint
+import pilot_hybrid
 import pcb_change
 
 
@@ -81,7 +82,7 @@ class Workspace:
         self.app, self.store, self.emit = app, store, emit
         self.data = prepare(app.inputs, app.data)
         self.snapshot = self.data["snapshot"]
-        engines = [digest(Path(__file__).with_name(name+".py")) for name in ("pilot_cad","board_model","pilot_verify","pilot_workspace","pilot_fit","analysis","pilot_parts","pilot_trial")]
+        engines = [digest(Path(__file__).with_name(name+".py")) for name in ("pilot_cad","board_model","pilot_verify","pilot_workspace","pilot_fit","analysis","pilot_parts","pilot_trial","pilot_hybrid")]
         self.root = store/"models"/signature([self.data["project"], self.snapshot, engines])[:32]
         self.index = self.root/"index.json"
         self.batch = read(self.root/"batch.json") if (self.root/"batch.json").is_file() else []
@@ -90,6 +91,7 @@ class Workspace:
         self.token = uuid4().hex
         self.candidate = ""
         self.proposal = None
+        self.suggestion = None
         self.copy = None
         self.dialogue = []
         self.emit("aiProgress",text="读取 STEP，核对板框和器件位号")
@@ -147,7 +149,7 @@ class Workspace:
         self.emit("aiState", token=self.token, record=public, **self.state, candidate=self.candidate, shared=shared,
                   reuseBoard=reuse,batch=self.batch,roles=ROLES,canUndoBatch=bool(self.undo_batches),
                   canResume=bool(checkpoint(self,record)),
-                  proposal=self.proposal, copy=self.copy, dialogue=self.dialogue, board=self.data["board"],
+                  proposal=self.proposal, suggestion=self.suggestion, copy=self.copy, dialogue=self.dialogue, board=self.data["board"],
                   limits=LIMITS, notes=self.notes, replaced=list(record["replacements"]))
         if record["id"]!=self.last_shown:
             for role in sorted(record.get("meshes",{}),key=lambda name:name=="board"):
@@ -194,11 +196,16 @@ class Workspace:
 
     def commit(self,previous,params,full,replacements,meta,groups,cache,evidence,notes,report,trial=None):
         self.guard()
+        report["integrity"] = pilot_hybrid.inspect(self.data,params,groups,(trial or {}).get("poses",{}),report)
         ident = uuid4().hex
         changes = {key:dict(before=previous["params"][key],after=value) for key,value in params.items()
                    if previous["params"][key]!=value}
         if full!=previous["full"]:
             changes["full"] = dict(before=previous["full"],after=full)
+        if trial or previous.get("trial"):
+            old = previous.get("report",{}).get("integrity",{}).get("slots",{})
+            if old!=report["integrity"]["slots"]:
+                changes["slots"] = dict(before=list(old),after=list(report["integrity"]["slots"]))
         if replacements!=previous["replacements"]:
             changes["STEP"] = dict(before=previous["replacements"],after=replacements)
         if trial or previous.get("trial"):
@@ -299,7 +306,7 @@ class Workspace:
                 if not isinstance(patch,dict):
                     raise ValueError("模型需要返回 patch 参数对象")
                 permitted = ({"sizes","sources"} if task in ("parts","board") else {"order"} if task=="verify"
-                             else DEFAULT.keys()-{"sizes","sources","confirmed","shaftGap","cornerPads"}-TOLERANCES.keys())
+                             else DEFAULT.keys()-{"sizes","sources","confirmed","shaftGap","cornerPads","through"}-TOLERANCES.keys())
                 if task=="optimize":
                     permitted -= {"driver","screw","nuts","washers","mount"}
                 if patch.keys()-permitted:
@@ -339,7 +346,10 @@ class Workspace:
             if record.get("trial"):
                 trial = record["trial"]
                 parts,evidence,_ = cache["parts"]
-                groups = dict(board=parts,mechanical=rebuild(self.root,trial["batch"],trial["poses"]))
+                mechanical = rebuild(self.root,trial["batch"],trial["poses"])
+                groups = dict(board=parts,mechanical=mechanical)
+                if trial.get("hybrid"):
+                    groups = pilot_hybrid.combine(self.data,params,cache,mechanical,trial["poses"],trial["selection"])[0]
             else:
                 groups, evidence, _, _ = geometry(self.data,params,record["full"],{},board_cache=cache)
             if evidence!=record["evidence"] or {label:role for role,items in groups.items() for label in items}!=record["report"]["byLabel"]:
@@ -364,6 +374,8 @@ class Workspace:
             raise ValueError("界面版本已变化，请重新选择")
         action = request["action"]
         previous = self.load(self.candidate or self.state["current"])
+        if action!="aiComplete":
+            self.suggestion = None
         if previous.get("trial") and (action in ("aiManual","aiFit","aiReplace") or
                                       action=="aiRun" and request["task"]!="analyze"):
             raise ValueError("当前为导入件试装。请在试装页调整，或先返回参数建模")
@@ -407,13 +419,62 @@ class Workspace:
                 self.show()
                 return
         if action=="aiBoardOnly":
-            self.build(previous,previous["params"],False,previous["replacements"],dict(task="manual",summary="返回主板参数建模"))
+            params = merge(self.data,previous["params"],{"through":False})
+            self.build(previous,params,False,previous["replacements"],dict(task="manual",summary="返回主板参数建模"))
+        elif action in ("aiSuggestParts","aiComplete"):
+            if not previous.get("trial") or previous["trial"]["batch"]!=self.batch or request.get("id")!=previous["id"]:
+                raise ValueError("当前批次与试装版本不一致，请先验证")
+            if "order" in self.state["locks"]:
+                raise ValueError("混合装配使用独立装配顺序，请先解除顺序锁")
+            if action=="aiSuggestParts":
+                self.suggestion = pilot_hybrid.suggest_parts(self,previous,request)
+                self.guard()
+                self.show()
+                return
+            trial = deepcopy(previous["trial"])
+            params = previous["params"]
+            cache = self.board_parts(params,previous["replacements"])
+            selection = None
+            summary,model = "按原参数补齐空位","本地"
+            mode = request.get("mode")
+            if mode=="ai":
+                plan = self.suggestion
+                if not plan or plan["base"]!=previous["id"] or request.get("confirmed") is not True:
+                    raise ValueError("请先获取并确认本版本 AI 补件清单")
+                params = merge(self.data,params,{"openings":plan["openings"]},self.state["locks"])
+                selection = [label for label,role in previous["report"]["byLabel"].items() if role not in ("board","mechanical")]
+                selection.extend(plan["parts"])
+                summary,model = plan["summary"],plan["model"]
+            elif mode=="kit":
+                patch = pilot_hybrid.kit_patch(self.data,params,trial["poses"],cache["bounds"])
+                params = merge(self.data,params,patch,self.state["locks"])
+                summary = "贯穿锁盖 · M2、压柱、垫圈、底部螺母及顶面开孔"
+            elif mode!="local":
+                raise ValueError("请选择补件方式")
+            if not trial.get("hybrid"):
+                trial["radial"] = previous["report"]["fit"]["rows"]
+            trial.update(hybrid=True,selection=selection)
+            mechanical = rebuild(self.root,trial["batch"],trial["poses"])
+            self.emit("aiProgress",text="合并导入件与生成件，复核闭盖、装入及试压路径")
+            groups,report,evidence,notes = pilot_hybrid.evaluate(self.data,params,cache,trial,mechanical,self.app.cancel_check)
+            self.commit(previous,params,True,previous["replacements"],dict(task="hybrid",summary=summary,model=model),
+                        groups,cache,evidence,notes,report,trial)
+            self.suggestion = None
         elif action=="aiTrial":
             params = previous["params"]
             cache = self.board_parts(params,previous["replacements"])
             groups,report,result = solve(self,self.batch,params,cache,request)
             _,evidence,notes = cache["parts"]
             meta = dict(task="trial",summary=result.pop("summary"),model=result.pop("model"))
+            prior = previous.get("trial",{})
+            if prior.get("hybrid") and request.get("importOnly") is not True:
+                if params["through"]:
+                    pilot_hybrid.kit_patch(self.data,params,result["poses"],cache["bounds"])
+                result.update(hybrid=True,selection=prior["selection"],radial=report["fit"]["rows"])
+                groups,report,evidence,notes = pilot_hybrid.evaluate(self.data,params,cache,result,groups["mechanical"],self.app.cancel_check)
+                meta.update(task="hybrid",summary="先试装导入件，再复验混合装配 · "+meta["summary"])
+            elif params["through"]:
+                params = merge(self.data,params,{"through":False})
             self.commit(previous,params,True,previous["replacements"],meta,groups,cache,evidence,
                         [*notes,"机械件按刚体试装，位姿与配合需人工核对。未验证螺纹、线束或工具可达性。"],report,result)
             save(self.root/"trial-progress.json",{})
